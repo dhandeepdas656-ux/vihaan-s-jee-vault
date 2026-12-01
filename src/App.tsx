@@ -1,0 +1,282 @@
+import { useEffect, useMemo, useState } from "react";
+import JSZip from "jszip";
+import {
+  Atom, BookOpen, Bookmark, Check, ChevronLeft, FileText, FlaskConical,
+  FolderPlus, Heart, Image as ImageIcon, Import, Library, Moon, Plus,
+  Search, Sun, Trash2, Upload, X, Calculator, MoreHorizontal
+} from "lucide-react";
+import { db, type Chapter, type ChapterStatus, type StudyFile, type Subject } from "./db";
+import PDFReader from "./PDFReader";
+
+const subjects: Subject[] = ["Physics", "Physical Chemistry", "Organic Chemistry", "Inorganic Chemistry", "Mathematics"];
+const statuses: ChapterStatus[] = ["Not Started", "Learning", "Completed", "Needs Revision"];
+const subjectIcons = [Atom, FlaskConical, FlaskConical, FlaskConical, Calculator];
+
+export default function App() {
+  const [chapters, setChapters] = useState<Chapter[]>([]);
+  const [files, setFiles] = useState<StudyFile[]>([]);
+  const [subject, setSubject] = useState<Subject>("Physics");
+  const [selected, setSelected] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<"library" | "favorites" | "progress">("library");
+  const [viewer, setViewer] = useState<StudyFile | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [theme, setTheme] = useState<"dark" | "light">(
+    () => (localStorage.getItem("jee-vault-theme") as "dark" | "light") || "dark"
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("jee-vault-theme", theme);
+  }, [theme]);
+
+  async function refresh() {
+    const [c, f] = await Promise.all([
+      db.chapters.orderBy("updatedAt").reverse().toArray(),
+      db.files.orderBy("addedAt").reverse().toArray()
+    ]);
+    setChapters(c);
+    setFiles(f);
+  }
+  useEffect(() => { void refresh(); }, []);
+
+  const activeChapter = chapters.find(ch => ch.id === selected) ?? null;
+  const visibleChapters = useMemo(() => chapters.filter(ch => {
+    const match = `${ch.name} ${ch.subject} ${ch.description}`.toLowerCase().includes(query.toLowerCase());
+    if (!match) return false;
+    if (tab === "favorites") return ch.favorite;
+    if (tab === "progress") return true;
+    return ch.subject === subject;
+  }), [chapters, query, tab, subject]);
+  const activeFiles = files.filter(file => file.chapterId === selected);
+
+  async function addChapter() {
+    const name = prompt("Chapter name (example: GOC)");
+    if (!name?.trim()) return;
+    await db.chapters.add({
+      subject, name: name.trim(), description: "", status: "Not Started",
+      favorite: false, createdAt: Date.now(), updatedAt: Date.now()
+    });
+    await refresh();
+  }
+  async function renameChapter(ch: Chapter) {
+    if (!ch.id) return;
+    const name = prompt("Rename chapter", ch.name);
+    if (!name?.trim()) return;
+    await db.chapters.update(ch.id, { name: name.trim(), updatedAt: Date.now() });
+    await refresh();
+  }
+  async function deleteChapter(ch: Chapter) {
+    if (!ch.id || !confirm(`Delete "${ch.name}" and all files inside it? Export a backup first if you need them.`)) return;
+    await db.transaction("rw", db.chapters, db.files, async () => {
+      await db.files.where("chapterId").equals(ch.id!).delete();
+      await db.chapters.delete(ch.id!);
+    });
+    setSelected(null);
+    await refresh();
+  }
+  async function updateStatus(ch: Chapter, status: ChapterStatus) {
+    if (!ch.id) return;
+    await db.chapters.update(ch.id, { status, updatedAt: Date.now() });
+    await refresh();
+  }
+  async function toggleChapterFavorite(ch: Chapter) {
+    if (!ch.id) return;
+    await db.chapters.update(ch.id, { favorite: !ch.favorite, updatedAt: Date.now() });
+    await refresh();
+  }
+  async function uploadFiles(list: FileList | null) {
+    if (!list || !selected) return;
+    const accepted = Array.from(list).filter(file =>
+      ["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      /\.(pdf|jpe?g|png|webp)$/i.test(file.name)
+    );
+    if (accepted.length !== list.length) setMessage("Some files were skipped. Supported: PDF, JPG, PNG and WebP.");
+    for (const file of accepted) {
+      await db.files.add({
+        chapterId: selected, name: file.name, type: file.type || "application/octet-stream",
+        size: file.size, blob: file, addedAt: Date.now(), favorite: false
+      });
+    }
+    await refresh();
+  }
+  async function deleteFile(file: StudyFile) {
+    if (!file.id || !confirm(`Delete "${file.name}"?`)) return;
+    await db.files.delete(file.id);
+    if (viewer?.id === file.id) setViewer(null);
+    await refresh();
+  }
+  async function toggleFileFavorite(file: StudyFile) {
+    if (!file.id) return;
+    await db.files.update(file.id, { favorite: !file.favorite });
+    await refresh();
+  }
+  function downloadBlob(blob: Blob, name: string) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = name;
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }
+  async function exportBackup() {
+    setBusy(true);
+    try {
+      const zip = new JSZip();
+      const allChapters = await db.chapters.toArray();
+      const allFiles = await db.files.toArray();
+      zip.file("chapters.json", JSON.stringify(allChapters));
+      zip.file("files.json", JSON.stringify(allFiles.map(({ blob, ...metadata }) => metadata)));
+      const materials = zip.folder("materials")!;
+      for (const file of allFiles) materials.file(`${file.id}_${file.name}`, file.blob);
+      const backup = await zip.generateAsync({ type: "blob" });
+      downloadBlob(backup, `jee-vault-backup-${new Date().toISOString().slice(0, 10)}.zip`);
+      setMessage("Backup exported. Keep this ZIP somewhere safe.");
+    } catch {
+      setMessage("Backup failed. Check free storage and try again.");
+    } finally { setBusy(false); }
+  }
+  async function importBackup(file: File) {
+    if (!confirm("Import this backup? Existing data will be kept and imported chapters will be added.")) return;
+    setBusy(true);
+    try {
+      const zip = await JSZip.loadAsync(file);
+      const chapterText = await zip.file("chapters.json")?.async("string");
+      const fileText = await zip.file("files.json")?.async("string");
+      if (!chapterText || !fileText) throw new Error("Invalid backup");
+      const oldChapters = JSON.parse(chapterText) as Chapter[];
+      const oldFiles = JSON.parse(fileText) as Omit<StudyFile, "blob" | "id">[];
+      const ids = new Map<number, number>();
+      for (const chapter of oldChapters) {
+        const oldId = chapter.id;
+        const { id, ...data } = chapter;
+        const newId = await db.chapters.add({ ...data, createdAt: Date.now(), updatedAt: Date.now() });
+        if (oldId !== undefined) ids.set(oldId, newId);
+      }
+      for (const fileInfo of oldFiles) {
+        const newChapterId = ids.get(fileInfo.chapterId);
+        if (!newChapterId) continue;
+        const entryName = Object.keys(zip.files).find(name => name.startsWith(`materials/${(fileInfo as any).id}_`));
+        const entry = entryName ? zip.file(entryName) : null;
+        if (!entry) continue;
+        const blob = await entry.async("blob");
+        await db.files.add({ ...fileInfo, chapterId: newChapterId, blob });
+      }
+      await refresh();
+      setMessage("Backup imported successfully.");
+    } catch {
+      setMessage("Could not import this ZIP. Check that it is a Vihaan's JEE Vault backup.");
+    } finally { setBusy(false); }
+  }
+  const viewerUrl = useMemo(() => viewer ? URL.createObjectURL(viewer.blob) : null, [viewer]);
+  useEffect(() => () => { if (viewerUrl) URL.revokeObjectURL(viewerUrl); }, [viewerUrl]);
+
+  return <main className="app">
+    <header className="topbar">
+      <div className="brand">
+        <div className="brandIcon"><Library size={21}/></div>
+        <div><b>Vihaan's JEE Vault</b><small>YOUR PERSONAL REVISION LIBRARY</small></div>
+      </div>
+      <button className="iconBtn" aria-label="Switch theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+        {theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}
+      </button>
+    </header>
+
+    <section className="hero">
+      <span className="eyebrow">STUDY SMARTER</span>
+      <h1>Your notes.<br/><em>One place.</em></h1>
+      <p>Chapter-wise PDFs, formula sheets and quick revision — stored on this device.</p>
+      <div className="stats">
+        <div><b>{chapters.length}</b><span>Chapters</span></div>
+        <div><b>{files.length}</b><span>Materials</span></div>
+        <div><b>{chapters.filter(ch => ch.status === "Completed").length}</b><span>Completed</span></div>
+      </div>
+    </section>
+
+    <div className="search">
+      <Search size={18}/>
+      <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search chapters and subjects..."/>
+      {query && <button onClick={() => setQuery("")} aria-label="Clear search"><X size={16}/></button>}
+    </div>
+
+    <nav className="tabs">
+      <button className={tab === "library" ? "active" : ""} onClick={() => { setTab("library"); setSelected(null); }}><Library size={16}/> Library</button>
+      <button className={tab === "favorites" ? "active" : ""} onClick={() => { setTab("favorites"); setSelected(null); }}><Heart size={16}/> Favourites</button>
+      <button className={tab === "progress" ? "active" : ""} onClick={() => { setTab("progress"); setSelected(null); }}><Check size={16}/> Progress</button>
+    </nav>
+
+    {selected && activeChapter ? <section className="content">
+      <button className="back" onClick={() => setSelected(null)}><ChevronLeft size={18}/> All chapters</button>
+      <div className="chapterHeading">
+        <div><span className="eyebrow">{activeChapter.subject.toUpperCase()}</span><h2>{activeChapter.name}</h2><p>{activeFiles.length} study materials</p></div>
+        <button className="iconBtn" onClick={() => toggleChapterFavorite(activeChapter)} aria-label="Favourite chapter">
+          <Heart fill={activeChapter.favorite ? "currentColor" : "none"} size={20}/>
+        </button>
+      </div>
+      <label className="statusLabel">REVISION STATUS</label>
+      <select value={activeChapter.status} onChange={event => updateStatus(activeChapter, event.target.value as ChapterStatus)}>
+        {statuses.map(status => <option key={status}>{status}</option>)}
+      </select>
+      <label className="uploadBox">
+        <Upload size={22}/><b>Add PDFs or formula images</b>
+        <span>Choose multiple files from your phone</span>
+        <input type="file" multiple accept=".pdf,image/jpeg,image/png,image/webp" onChange={event => { void uploadFiles(event.target.files); event.currentTarget.value = ""; }}/>
+      </label>
+      <div className="sectionTitle"><h3>Study materials</h3><span>{activeFiles.length} files</span></div>
+      {activeFiles.length === 0 ? <div className="empty"><FileText size={28}/><b>No materials yet</b><span>Upload your first formula sheet or chapter PDF.</span></div> :
+        <div className="fileList">{activeFiles.map(file => <article className="fileRow" key={file.id}>
+          <div className="fileIcon">{file.name.toLowerCase().endsWith(".pdf") ? <FileText/> : <ImageIcon/>}</div>
+          <button className="fileName" onClick={() => setViewer(file)}><b>{file.name}</b><span>{(file.size / 1024 / 1024).toFixed(2)} MB · {file.name.toLowerCase().endsWith(".pdf") ? "PDF" : "Image"}</span></button>
+          <button className="iconBtn small" onClick={() => toggleFileFavorite(file)} aria-label="Favourite file"><Heart size={17} fill={file.favorite ? "currentColor" : "none"}/></button>
+          <button className="iconBtn small danger" onClick={() => deleteFile(file)} aria-label="Delete file"><Trash2 size={17}/></button>
+        </article>)}</div>}
+      <div className="actions">
+        <button className="secondary" onClick={() => renameChapter(activeChapter)}>Rename chapter</button>
+        <button className="secondary dangerText" onClick={() => deleteChapter(activeChapter)}>Delete chapter</button>
+      </div>
+    </section> : <section className="content">
+      {tab === "library" && <>
+        <div className="sectionTitle"><div><span className="eyebrow">YOUR SUBJECTS</span><h2>Choose a subject</h2></div></div>
+        <div className="subjectGrid">{subjects.map((name, index) => {
+          const Icon = subjectIcons[index];
+          return <button key={name} className={`subjectCard c${index} ${subject === name ? "chosen" : ""}`} onClick={() => setSubject(name)}>
+            <Icon size={21}/><b>{name}</b><small>{chapters.filter(ch => ch.subject === name).length} chapters</small>
+          </button>;
+        })}</div>
+      </>}
+      <div className="sectionTitle">
+        <div><span className="eyebrow">{tab === "favorites" ? "SAVED FOR LATER" : tab === "progress" ? "YOUR LEARNING" : "CHAPTER COLLECTION"}</span>
+          <h2>{tab === "favorites" ? "Favourites" : tab === "progress" ? "All chapters" : "Chapters"}</h2></div>
+        {tab === "library" && <button className="primary compact" onClick={addChapter}><Plus size={17}/> Add</button>}
+      </div>
+      {visibleChapters.length === 0 ? <div className="empty"><FolderPlus size={28}/><b>No chapters found</b>
+        <span>{tab === "library" ? "Add a chapter to start your library." : "Your saved chapters will appear here."}</span></div> :
+        <div className="chapterList">{visibleChapters.map(ch => <article className="chapterCard" key={ch.id}>
+          <button className="chapterOpen" onClick={() => setSelected(ch.id!)}>
+            <div className="chapterSymbol"><BookOpen size={19}/></div>
+            <div className="chapterText"><b>{ch.name}</b><span>{ch.subject} · {files.filter(file => file.chapterId === ch.id).length} files</span>
+              <small className={`status status-${ch.status.replaceAll(" ", "").toLowerCase()}`}>{ch.status}</small></div>
+          </button>
+          <button className="iconBtn small" onClick={() => toggleChapterFavorite(ch)} aria-label="Favourite chapter"><Heart size={18} fill={ch.favorite ? "currentColor" : "none"}/></button>
+          {tab === "progress" && <select className="miniSelect" value={ch.status} onChange={event => updateStatus(ch, event.target.value as ChapterStatus)}>
+            {statuses.map(status => <option key={status}>{status}</option>)}</select>}
+        </article>)}</div>}
+    </section>}
+
+    <footer>
+      <button onClick={() => void exportBackup()} disabled={busy}><FileText size={16}/> {busy ? "Working..." : "Export backup"}</button>
+      <label className="importBtn"><Import size={16}/> Import backup
+        <input type="file" accept=".zip" onChange={event => { const file = event.target.files?.[0]; if (file) void importBackup(file); event.currentTarget.value = ""; }}/>
+      </label>
+    </footer>
+
+    {message && <div className="toast" role="status" onClick={() => setMessage("")}>{message}<X size={15}/></div>}
+    {viewer && viewer.name.toLowerCase().endsWith(".pdf")
+      ? <PDFReader file={viewer} onClose={() => setViewer(null)} />
+      : viewer && viewerUrl && <div className="viewer">
+          <div className="viewerBar"><button onClick={() => setViewer(null)} aria-label="Close viewer"><X/></button><b>{viewer.name}</b><span/>IMAGE</div>
+          <div className="imageStage"><img src={viewerUrl} alt={viewer.name}/></div>
+        </div>}
+  </main>;
+}
