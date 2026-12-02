@@ -256,7 +256,7 @@ export default function App() {
           <button className="chapterOpen" onClick={() => setSelected(ch.id!)}>
             <div className="chapterSymbol"><BookOpen size={19}/></div>
             <div className="chapterText"><b>{ch.name}</b><span>{ch.subject} · {files.filter(file => file.chapterId === ch.id).length} files</span>
-              <small className={`status status-${ch.status.replaceAll(" ", "").toLowerCase()}`}>{ch.status}</small></div>
+              ch.status.replace(/ /g, "").toLowerCase()
           </button>
           <button className="iconBtn small" onClick={() => toggleChapterFavorite(ch)} aria-label="Favourite chapter"><Heart size={18} fill={ch.favorite ? "currentColor" : "none"}/></button>
           {tab === "progress" && <select className="miniSelect" value={ch.status} onChange={event => updateStatus(ch, event.target.value as ChapterStatus)}>
