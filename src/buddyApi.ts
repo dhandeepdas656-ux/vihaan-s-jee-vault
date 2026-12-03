@@ -17,6 +17,7 @@ export async function askBuddy(
   language: BuddyLanguage,
   style: BuddyStyle,
   history: BuddyHistoryMessage[] = [],
+  studyProgress = "",
 ): Promise<string> {
   if (!configuredEndpoint) {
     throw new Error("Vault Buddy's secure AI service is not connected yet.");
@@ -31,6 +32,7 @@ export async function askBuddy(
       language,
       style,
       history: history.slice(-8),
+      studyProgress: studyProgress.slice(0, 2500),
     }),
   });
 
