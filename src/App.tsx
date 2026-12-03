@@ -8,6 +8,7 @@ import {
 import { db, type Chapter, type ChapterStatus, type StudyFile, type Subject } from "./db";
 import PDFReader from "./PDFReader";
 import RobotCompanion from "./RobotCompanion";
+import QuickAccess from "./QuickAccess";
 
 const subjects: Subject[] = ["Physics", "Physical Chemistry", "Organic Chemistry", "Inorganic Chemistry", "Mathematics"];
 const statuses: ChapterStatus[] = ["Not Started", "Learning", "Completed", "Needs Revision"];
@@ -180,7 +181,7 @@ export default function App() {
   return <main className="app">
     <header className="topbar">
       <div className="brand">
-        <div className="brandIcon"><Library size={21}/></div>
+        <QuickAccess onSelectSubject={(nextSubject) => { setSubject(nextSubject); setTab("library"); setSelected(null); setQuery(""); }} />
         <div><b>Vihaan's JEE Vault</b><small>YOUR PERSONAL REVISION LIBRARY</small></div>
       </div>
       <button className="iconBtn" aria-label="Switch theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
