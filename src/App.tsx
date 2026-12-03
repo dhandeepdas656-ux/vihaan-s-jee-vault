@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { db, type Chapter, type ChapterStatus, type StudyFile, type Subject } from "./db";
 import PDFReader from "./PDFReader";
+import RobotCompanion from "./RobotCompanion";
 
 const subjects: Subject[] = ["Physics", "Physical Chemistry", "Organic Chemistry", "Inorganic Chemistry", "Mathematics"];
 const statuses: ChapterStatus[] = ["Not Started", "Learning", "Completed", "Needs Revision"];
@@ -22,6 +23,7 @@ export default function App() {
   const [viewer, setViewer] = useState<StudyFile | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [robotMood, setRobotMood] = useState<"happy" | "thinking" | "celebrate" | "sleepy" | "sad">("happy");
   const [theme, setTheme] = useState<"dark" | "light">(
     () => (localStorage.getItem("jee-vault-theme") as "dark" | "light") || "dark"
   );
@@ -59,6 +61,7 @@ export default function App() {
       favorite: false, createdAt: Date.now(), updatedAt: Date.now()
     });
     await refresh();
+    setRobotMood("celebrate");
   }
   async function renameChapter(ch: Chapter) {
     if (!ch.id) return;
@@ -80,6 +83,7 @@ export default function App() {
     if (!ch.id) return;
     await db.chapters.update(ch.id, { status, updatedAt: Date.now() });
     await refresh();
+    setRobotMood(status === "Completed" ? "celebrate" : status === "Needs Revision" ? "thinking" : "happy");
   }
   async function toggleChapterFavorite(ch: Chapter) {
     if (!ch.id) return;
@@ -88,6 +92,7 @@ export default function App() {
   }
   async function uploadFiles(list: FileList | null) {
     if (!list || !selected) return;
+    setRobotMood("celebrate");
     const accepted = Array.from(list).filter(file =>
       ["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(file.type) ||
       /\.(pdf|jpe?g|png|webp)$/i.test(file.name)
@@ -253,7 +258,7 @@ export default function App() {
       {visibleChapters.length === 0 ? <div className="empty"><FolderPlus size={28}/><b>No chapters found</b>
         <span>{tab === "library" ? "Add a chapter to start your library." : "Your saved chapters will appear here."}</span></div> :
         <div className="chapterList">{visibleChapters.map(ch => <article className="chapterCard" key={ch.id}>
-          <button className="chapterOpen" onClick={() => setSelected(ch.id!)}>
+          <button className="chapterOpen" onClick={() => { setSelected(ch.id!); setRobotMood("happy"); }}>
             <div className="chapterSymbol"><BookOpen size={19}/></div>
             <div className="chapterText"><b>{ch.name}</b><span>{ch.subject} · {files.filter(file => file.chapterId === ch.id).length} files</span>
               <small className={`status status-${ch.status.replace(/ /g, "").toLowerCase()}`}>{ch.status}</small></div>
@@ -271,6 +276,7 @@ export default function App() {
       </label>
     </footer>
 
+    <RobotCompanion mood={robotMood} onMoodChange={setRobotMood}/>
     {message && <div className="toast" role="status" onClick={() => setMessage("")}>{message}<X size={15}/></div>}
     {viewer && viewer.name.toLowerCase().endsWith(".pdf")
       ? <PDFReader file={viewer} onClose={() => setViewer(null)} />
