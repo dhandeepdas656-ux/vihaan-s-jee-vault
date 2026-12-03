@@ -108,3 +108,44 @@ footer button,.importBtn{position:relative;display:flex;align-items:center;gap:7
 @keyframes robotPop{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:420px){.robotCompanion{right:10px;bottom:12px;transform:scale(.9);transform-origin:bottom right}.robotBubble{right:0}}
 @media(prefers-reduced-motion:reduce){.robotCharacter,.robot-eyes i,.mood-celebrate,.robotBubble{animation:none!important}}
+
+
+/* Quick Access drawer and chapter-wise short notes */
+.quickAccessTrigger{flex:none;border:0;padding:0;cursor:pointer}
+.quickAccessBackdrop{position:fixed;inset:0;z-index:1500;background:#10132980;backdrop-filter:blur(3px);display:flex;justify-content:flex-start}
+.quickAccessDrawer{width:min(390px,90vw);height:100%;overflow-y:auto;background:var(--bg);color:var(--text);box-shadow:16px 0 42px #0003;padding:18px 16px 24px;animation:quickDrawerIn .22s ease-out;display:flex;flex-direction:column}
+.quickAccessHeader{display:flex;align-items:center;justify-content:space-between;padding-bottom:17px;border-bottom:1px solid var(--border)}
+.quickAccessTitle{display:flex;align-items:center;gap:10px}.quickAccessTitle b{display:block;font:800 17px Manrope}.quickAccessTitle small{display:block;font-size:9px;letter-spacing:1.2px;color:var(--muted);margin-top:3px}
+.quickAccessLogo,.quickMenuIcon{width:40px;height:40px;flex:none;border-radius:12px;background:var(--gradient);color:white;display:grid;place-items:center}
+.quickMenuIntro{padding:26px 4px 16px}.quickMenuIntro h2,.quickNotesHeading h2{font:800 25px Manrope;margin:7px 0}.quickMenuIntro p,.quickNotesHeading p{font-size:12px;line-height:1.5;color:var(--muted);margin:5px 0}
+.quickMenuLinks{display:grid;gap:10px}
+.quickMenuLinks>button,.quickChemGroup{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--panel)}
+.quickMenuLinks>button>span:nth-child(2),.quickChemTitle>span:nth-child(2),.quickShortNotesCta>span:nth-child(2){flex:1;min-width:0}
+.quickMenuLinks b,.quickShortNotesCta b{display:block;font-size:13px}.quickMenuLinks small,.quickShortNotesCta small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.quickMenuLinks>button>svg:last-child,.quickShortNotesCta>svg{color:var(--muted)}
+.quickChemGroup{display:block}.quickChemTitle{display:flex;align-items:center;gap:11px}.quickChemChoices{display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0 0 51px}
+.quickChemChoices button{display:flex;align-items:center;justify-content:space-between;border:0;border-radius:8px;background:var(--panel2);color:var(--text);padding:9px 10px;text-align:left;font-size:11px}
+.quickShortNotesCta{display:flex;align-items:center;gap:11px;width:100%;margin-top:15px;padding:13px;border:1px solid #7669ef66;border-radius:15px;background:var(--soft);color:var(--text);text-align:left}
+.quickMenuFooter{margin-top:auto;padding:20px 4px 0;color:var(--muted);font-size:10px;line-height:1.5}
+.quickAccessBack{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--muted);padding:15px 0 4px;font-size:11px}
+.quickNotesHeading{padding:13px 2px 12px}.quickNotesHeading h2{font-size:23px}
+.quickSubjectTabs{display:flex;gap:5px;padding:4px;background:var(--panel2);border-radius:11px}
+.quickSubjectTabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;border:0;border-radius:8px;background:none;color:var(--muted);padding:9px 3px;font-size:10px}
+.quickSubjectTabs button.active{background:var(--gradient);color:white;font-weight:700}
+.quickNotesSearch{height:42px;display:flex;align-items:center;gap:8px;margin-top:12px;padding:0 10px;background:var(--panel);border:1px solid var(--border);border-radius:10px;color:var(--muted)}
+.quickNotesSearch input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:12px}
+.quickNotesSearch button{display:grid;place-items:center;border:0;background:none;color:var(--muted)}
+.quickFavoritesFilter{display:flex;align-items:center;gap:6px;align-self:flex-start;margin:10px 0;border:1px solid var(--border);border-radius:20px;padding:6px 10px;background:var(--panel);color:var(--muted);font-size:10px}
+.quickFavoritesFilter.active{color:var(--accent);border-color:var(--accent)}
+.quickFavoritesFilter span{background:var(--panel2);border-radius:10px;padding:1px 6px}
+.quickNotesList{display:grid;gap:8px}
+.quickNoteCard{padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
+.quickNoteName{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}.quickNoteName b{font-size:12px;line-height:1.4}
+.quickNoteName button{flex:none;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;background:var(--panel2);color:var(--accent)}
+.quickNoteActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.quickNoteActions a{display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 5px;border-radius:8px;background:var(--soft);color:var(--accent);text-decoration:none;font-size:9px;font-weight:700;white-space:nowrap}
+.quickNoteActions a:focus-visible,.quickMenuLinks button:focus-visible,.quickShortNotesCta:focus-visible,.quickAccessDrawer button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.quickNotesFootnote{font-size:9px;line-height:1.5;color:var(--muted);padding:8px 2px 0}
+.quickNotesEmpty{padding:24px 12px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed var(--border);border-radius:12px}
+@keyframes quickDrawerIn{from{transform:translateX(-18px);opacity:.6}to{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.quickAccessDrawer{animation:none}}
