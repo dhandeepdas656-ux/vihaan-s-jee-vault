@@ -5,7 +5,11 @@ import "./style.css";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(error => console.warn("Offline setup:", error));
+    // Resolve from the deployed app path so GitHub Pages project sites work.
+    const serviceWorkerUrl = new URL("./sw.js", document.baseURI);
+    navigator.serviceWorker.register(serviceWorkerUrl).catch(error =>
+      console.warn("Offline setup:", error)
+    );
   });
 }
 ReactDOM.createRoot(document.getElementById("root")!).render(
