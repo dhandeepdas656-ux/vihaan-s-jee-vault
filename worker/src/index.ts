@@ -6,8 +6,12 @@ export interface Env {
 }
 
 const MAX_MESSAGE_LENGTH = 4000;
-const MAX_BODY_BYTES = 8000;
+const MAX_BODY_BYTES = 16000;
 const MAX_OUTPUT_TOKENS = 800;
+const MAX_HISTORY_MESSAGES = 8;
+const MAX_HISTORY_ITEM_LENGTH = 1200;
+
+type HistoryMessage = { role: "user" | "model"; text: string };
 
 function json(data: unknown, status: number, origin: string | null, allowed: boolean): Response {
   const headers = new Headers({
@@ -94,9 +98,15 @@ export default {
     }
     if (rawBody === null) return json({ error: "Message is too large." }, 413, origin, true);
 
-    let body: { message?: unknown; mode?: unknown };
+    let body: {
+      message?: unknown;
+      mode?: unknown;
+      language?: unknown;
+      style?: unknown;
+      history?: unknown;
+    };
     try {
-      body = JSON.parse(rawBody) as { message?: unknown; mode?: unknown };
+      body = JSON.parse(rawBody) as typeof body;
     } catch {
       return json({ error: "Invalid JSON request." }, 400, origin, true);
     }
@@ -107,14 +117,42 @@ export default {
     const mode = body.mode === "study" ? "study" : body.mode === "personal" ? "personal" : null;
     if (!mode) return json({ error: "Invalid conversation mode." }, 400, origin, true);
 
+    const language = body.language === "hi" ? "hi" : body.language === "en" ? "en" : null;
+    if (!language) return json({ error: "Choose English or Hindi." }, 400, origin, true);
+
+    const style = body.style === "expressive" || body.style === "calm" || body.style === "balanced"
+      ? body.style
+      : null;
+    if (!style) return json({ error: "Invalid conversation style." }, 400, origin, true);
+
+    const history: HistoryMessage[] = [];
+    if (body.history !== undefined) {
+      if (!Array.isArray(body.history)) return json({ error: "Invalid conversation history." }, 400, origin, true);
+      for (const item of body.history.slice(-MAX_HISTORY_MESSAGES)) {
+        if (!item || typeof item !== "object") continue;
+        const candidate = item as { role?: unknown; text?: unknown };
+        if ((candidate.role !== "user" && candidate.role !== "model") || typeof candidate.text !== "string") continue;
+        const text = candidate.text.trim().slice(0, MAX_HISTORY_ITEM_LENGTH);
+        if (text) history.push({ role: candidate.role, text });
+      }
+    }
+
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     const limiterId = env.BUDDY_LIMITER.idFromName(ip);
     const limitResponse = await env.BUDDY_LIMITER.get(limiterId).fetch("https://rate-limit/check");
     if (!limitResponse.ok) return json({ error: "You've reached the short-term message limit. Please wait a minute and try again." }, 429, origin, true);
 
+    const languageInstruction = language === "hi"
+      ? "Reply in natural, clear Hindi. Keep technical JEE terms and standard formulas in English where that improves clarity."
+      : "Reply in clear, natural English.";
+    const styleInstruction = style === "expressive"
+      ? "Use an expressive, lively, encouraging conversational style, but do not exaggerate or overwhelm the user."
+      : style === "calm"
+        ? "Use a calm, gentle, unhurried style with short, reassuring explanations."
+        : "Use a balanced, friendly style with clear explanations and moderate warmth.";
     const systemInstruction = mode === "study"
-      ? "You are Vault Buddy, a careful JEE Main and Advanced study tutor. Explain concepts step by step, show formulas with units, check algebra and arithmetic, and distinguish verified facts from uncertainty. Do not invent official exam weightage or claim a question is guaranteed. If a question is ambiguous or missing data, ask one concise clarification. For calculations, independently verify the result before answering. Be encouraging but concise."
-      : "You are Vault Buddy, a friendly, respectful personal study companion. Be warm, grounded, and conversational without pretending to be human or emotionally dependent. Do not diagnose health conditions. For serious safety concerns, encourage the user to speak with a trusted adult or qualified professional. Keep replies supportive and age-appropriate.";
+      ? "You are Vault Buddy, a careful JEE Main and Advanced study tutor. Explain concepts step by step, show formulas with units, check algebra and arithmetic, and distinguish verified facts from uncertainty. Do not invent official exam weightage or claim a question is guaranteed. If a question is ambiguous or missing data, ask one concise clarification. For calculations, independently verify the result before answering. Be encouraging but concise. " + languageInstruction + " " + styleInstruction
+      : "You are Vault Buddy, a friendly, respectful personal study companion. Be warm, grounded, and conversational without pretending to be human or emotionally dependent. Do not diagnose health conditions. For serious safety concerns, encourage the user to speak with a trusted adult or qualified professional. Keep replies supportive and age-appropriate. Adapt your communication style to the selected preference; do not impersonate a real person or imitate a real person's voice. " + languageInstruction + " " + styleInstruction;
 
     const model = env.GEMINI_MODEL || "gemini-3.8-flash";
     let upstream: Response;
@@ -129,7 +167,13 @@ export default {
           },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemInstruction }] },
-            contents: [{ role: "user", parts: [{ text: body.message.trim() }] }],
+            contents: [
+              ...history.map(item => ({
+                role: item.role,
+                parts: [{ text: item.text }],
+              })),
+              { role: "user", parts: [{ text: body.message.trim() }] },
+            ],
             generationConfig: {
               maxOutputTokens: MAX_OUTPUT_TOKENS,
             },
