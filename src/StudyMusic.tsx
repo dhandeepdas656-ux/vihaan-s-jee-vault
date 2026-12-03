@@ -111,7 +111,7 @@ export default function StudyMusic() {
   const Icon = active.icon;
 
   return <>
-    <button className="iconBtn studyMusicTrigger" type="button" aria-label="Open study soundscapes" onClick={() => setOpen(true)}><Headphones size={19}/></button>
+    <button className="studyMusicTrigger" type="button" aria-label="Open study soundscapes" onClick={() => setOpen(true)}><Headphones size={18}/><span>Audio</span></button>
     {open && <div className="studyMusicBackdrop" onClick={() => setOpen(false)}>
       <section className={`studyMusicPanel sound-${mode}`} role="dialog" aria-modal="true" aria-label="Study soundscapes" onClick={event => event.stopPropagation()}>
         <div className="studyMusicTop"><span className="studyMusicEyebrow">JEE VAULT AUDIO LAB</span><button className="iconBtn" type="button" aria-label="Close study music" onClick={() => setOpen(false)}><X size={18}/></button></div>
