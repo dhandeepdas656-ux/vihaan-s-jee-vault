@@ -152,7 +152,7 @@ footer button,.importBtn{position:relative;display:flex;align-items:center;gap:7
 
 
 /* Study Music — local Web Audio soundscapes; no bundled audio assets */
-.topbarActions{display:flex;align-items:center;gap:8px}
+.topbarActions{display:flex;align-items:center;gap:8px;flex:none}.brand{min-width:0;flex:1}.brand>div{min-width:0}.brand b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.studyMusicTrigger{flex:none;min-width:72px;height:40px;padding:0 11px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #8177ff55;border-radius:12px;background:var(--gradient);color:#fff;font-size:11px;font-weight:800;box-shadow:0 3px 10px #6258e833}.studyMusicTrigger:active{transform:scale(.97)}
 .studyMusicTrigger{background:linear-gradient(145deg,#252a58,#3b4c83);color:#bdeaff;border:1px solid #82c8ff55}
 .studyMusicBackdrop{position:fixed;inset:0;z-index:2100;background:#080d20b8;backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 .studyMusicPanel{position:relative;width:min(480px,100%);max-height:min(94dvh,900px);overflow-y:auto;background:var(--bg);border:1px solid var(--border);border-radius:26px;padding:18px;box-shadow:0 24px 80px #0007;animation:musicPanelIn .24s ease-out}
