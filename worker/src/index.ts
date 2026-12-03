@@ -28,6 +28,38 @@ function allowedOrigin(origin: string | null, env: Env): boolean {
   return env.ALLOWED_ORIGINS.split(",").map(value => value.trim()).filter(Boolean).includes(origin);
 }
 
+async function readLimitedBody(request: Request): Promise<string | null> {
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (declaredLength > MAX_BODY_BYTES) return null;
+  if (!request.body) return "";
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get("Origin");
@@ -49,17 +81,18 @@ export default {
 
     if (!isAllowed) return json({ error: "This app origin is not allowed." }, 403, origin, false);
     if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, origin, true);
+    if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) {
+      return json({ error: "Send a JSON request." }, 415, origin, true);
+    }
     if (!env.GEMINI_API_KEY) return json({ error: "The AI service is not configured yet." }, 503, origin, true);
 
-    let rawBody: string;
+    let rawBody: string | null;
     try {
-      rawBody = await request.text();
+      rawBody = await readLimitedBody(request);
     } catch {
       return json({ error: "Could not read request body." }, 400, origin, true);
     }
-    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
-      return json({ error: "Message is too large." }, 413, origin, true);
-    }
+    if (rawBody === null) return json({ error: "Message is too large." }, 413, origin, true);
 
     let body: { message?: unknown; mode?: unknown };
     try {
@@ -84,35 +117,42 @@ export default {
       : "You are Vault Buddy, a friendly, respectful personal study companion. Be warm, grounded, and conversational without pretending to be human or emotionally dependent. Do not diagnose health conditions. For serious safety concerns, encourage the user to speak with a trusted adult or qualified professional. Keep replies supportive and age-appropriate.";
 
     const model = env.GEMINI_MODEL || "gemini-3.8-flash";
-    const upstream = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": env.GEMINI_API_KEY,
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ role: "user", parts: [{ text: body.message.trim() }] }],
-          generationConfig: {
-            temperature: mode === "study" ? 0.2 : 0.65,
-            maxOutputTokens: MAX_OUTPUT_TOKENS,
+    let upstream: Response;
+    try {
+      upstream = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": env.GEMINI_API_KEY,
           },
-        }),
-      },
-    );
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: "user", parts: [{ text: body.message.trim() }] }],
+            generationConfig: {
+              temperature: mode === "study" ? 0.2 : 0.65,
+              maxOutputTokens: MAX_OUTPUT_TOKENS,
+            },
+          }),
+        },
+      );
+    } catch {
+      return json({ error: "The AI service is temporarily unreachable. Please try again later." }, 502, origin, true);
+    }
 
     if (!upstream.ok) {
-      // Do not return provider response bodies or secrets to the browser.
       return json({ error: upstream.status === 429
         ? "The free AI service is busy or its daily limit was reached. Try later."
         : "The AI service couldn't complete that request. Please try again later." }, upstream.status === 429 ? 429 : 502, origin, true);
     }
 
-    const result = await upstream.json() as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
+    let result: { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+    try {
+      result = await upstream.json() as typeof result;
+    } catch {
+      return json({ error: "The AI service returned an unreadable response." }, 502, origin, true);
+    }
     const answer = result.candidates?.[0]?.content?.parts
       ?.map(part => part.text || "")
       .join("")
@@ -130,11 +170,13 @@ export class BuddyRateLimiter {
     const now = Date.now();
     const minute = Math.floor(now / 60_000);
     const key = `minute:${minute}`;
-    const count = (await this.state.storage.get<number>(key)) || 0;
-    if (count >= 10) return new Response("rate limited", { status: 429 });
-    await this.state.storage.put(key, count + 1);
-    // Remove old counters so storage stays small.
-    await this.state.storage.delete(`minute:${minute - 2}`);
-    return new Response("ok");
+    const allowed = await this.state.storage.transaction(async transaction => {
+      const count = (await transaction.get<number>(key)) || 0;
+      if (count >= 10) return false;
+      await transaction.put(key, count + 1);
+      await transaction.delete(`minute:${minute - 2}`);
+      return true;
+    });
+    return new Response(allowed ? "ok" : "rate limited", { status: allowed ? 200 : 429 });
   }
 }
