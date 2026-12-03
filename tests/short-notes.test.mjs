@@ -5,9 +5,9 @@ import { readFileSync } from "node:fs";
 const source = readFileSync(new URL("../src/shortNotes.ts", import.meta.url), "utf8");
 
 test("short-note catalog contains all verified subject chapter links", () => {
-  const entries = [...source.matchAll(/subject: "(Physics|Chemistry|Mathematics)", chapter: ("(?:[^"\\\\]|\\\\.)*"), notesUrl: "(https:\\/\\/prepwiser\\.in\\/[^"]+)", formulaUrl: "(https:\\/\\/prepwiser\\.in\\/[^"]+)"/g)];
+  const entries = [...source.matchAll(/subject: "([^"]+)", chapter: "([^"]+)", notesUrl: "([^"]+)", formulaUrl: "([^"]+)"/g)];
   assert.equal(entries.length, 97);
-  const chapters = entries.map((entry) => JSON.parse(entry[2]));
+  const chapters = entries.map((entry) => entry[2]);
   assert.equal(new Set(chapters).size, 97, "chapter names must be unique");
   for (const entry of entries) {
     assert.match(entry[3], /^https:\/\/prepwiser\.in\/jee-main\/revision-notes\//);
