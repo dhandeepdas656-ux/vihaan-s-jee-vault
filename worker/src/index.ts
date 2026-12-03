@@ -2,7 +2,7 @@ export interface Env {
   GEMINI_API_KEY: string;
   GEMINI_MODEL?: string;
   ALLOWED_ORIGINS: string;
-  BUDDY_LIMITER: DurableObjectNamespace<BuddyRateLimiter>;
+  BUDDY_LIMITER: DurableObjectNamespace;
 }
 
 const MAX_MESSAGE_LENGTH = 4000;
