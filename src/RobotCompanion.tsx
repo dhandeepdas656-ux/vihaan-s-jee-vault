@@ -13,7 +13,7 @@ const messages: Record<Mood, string> = {
 };
 
 export default function RobotCompanion({ mood, onMoodChange }: Props) {
-  const [visible, setVisible] = useState(() => localStorage.getItem("jee-vault-robot-hidden") !== "true");
+  const [visible, setVisible] = useState(() => localStorage.getItem("jee-vault-robot-hidden-v2") !== "true");
   const [bubble, setBubble] = useState(false);
   const [temporaryMood, setTemporaryMood] = useState<Mood | null>(null);
   const activeMood = temporaryMood ?? mood;
@@ -25,12 +25,12 @@ export default function RobotCompanion({ mood, onMoodChange }: Props) {
   }, [temporaryMood]);
 
   function hide() {
-    localStorage.setItem("jee-vault-robot-hidden", "true");
+    localStorage.setItem("jee-vault-robot-hidden-v2", "true");
     setVisible(false);
     setBubble(false);
   }
   function restore() {
-    localStorage.removeItem("jee-vault-robot-hidden");
+    localStorage.removeItem("jee-vault-robot-hidden-v2");
     setVisible(true);
   }
 
