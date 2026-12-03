@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Headphones, Play, Pause, X, Volume2, Waves, CloudRain, AudioWaveform, Piano } from "lucide-react";
 
 type SoundMode = "pulse" | "rain" | "brown" | "keys";
-type AudioContextType = typeof window extends never ? never : AudioContext;
-
 const modes: { id: SoundMode; name: string; detail: string; icon: typeof Waves }[] = [
   { id: "pulse", name: "Focus pulse", detail: "Soft layered tones · 10 Hz beat", icon: AudioWaveform },
   { id: "rain", name: "Rain room", detail: "Gentle filtered rainfall", icon: CloudRain },
