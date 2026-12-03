@@ -1,65 +1,82 @@
+/// <reference types="vite/client" />
 import { useEffect, useMemo, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
-
-import { Bookmark, ChevronLeft, ChevronRight, Minus, Plus, Search, X } from "lucide-react";
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+import { Bookmark, ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react";
 import { db, type PageBookmark, type StudyFile } from "./db";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
-  import.meta.url
-).toString();
+// Import the worker as a Vite asset so GitHub Pages receives the correct
+// base-prefixed URL instead of a URL relative to this source module.
+pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 type Props = { file: StudyFile; onClose: () => void };
 
 export default function PDFReader({ file, onClose }: Props) {
-  const [url, setUrl] = useState("");
   const [numPages, setNumPages] = useState(0);
-  const [page, setPage] = useState(file.lastPage || 1);
+  const [page, setPage] = useState(Math.max(1, file.lastPage || 1));
   const [scale, setScale] = useState(1);
   const [bookmarks, setBookmarks] = useState<PageBookmark[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const objectUrl = URL.createObjectURL(file.blob);
-    setUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [file.blob]);
+  // Keep the PDF source stable during rendering and release its URL on close.
+  const url = useMemo(() => URL.createObjectURL(file.blob), [file.blob]);
+  useEffect(() => () => URL.revokeObjectURL(url), [url]);
 
   async function loadBookmarks() {
     if (!file.id) return;
-    setBookmarks(await db.bookmarks.where("fileId").equals(file.id).sortBy("page"));
+    try {
+      setBookmarks(await db.bookmarks.where("fileId").equals(file.id).sortBy("page"));
+    } catch (cause) {
+      console.error("Could not load PDF bookmarks:", cause);
+    }
   }
   useEffect(() => { void loadBookmarks(); }, [file.id]);
 
   async function changePage(next: number) {
     const safe = Math.max(1, Math.min(numPages || 1, next));
     setPage(safe);
-    if (file.id) await db.files.update(file.id, { lastPage: safe });
-  }
-  async function addBookmark() {
-    if (!file.id) return;
-    const exists = await db.bookmarks.where({ fileId: file.id, page }).first();
-    if (exists?.id) {
-      await db.bookmarks.delete(exists.id);
-    } else {
-      await db.bookmarks.add({
-        chapterId: file.chapterId, fileId: file.id, page,
-        label: `Page ${page}`, createdAt: Date.now()
-      });
+    setError("");
+    if (file.id) {
+      try {
+        await db.files.update(file.id, { lastPage: safe });
+      } catch (cause) {
+        console.error("Could not save PDF reading position:", cause);
+      }
     }
-    await loadBookmarks();
   }
+
+  async function addBookmark() {
+    if (!file.id || !numPages) return;
+    try {
+      const exists = await db.bookmarks.where({ fileId: file.id, page }).first();
+      if (exists?.id) {
+        await db.bookmarks.delete(exists.id);
+      } else {
+        await db.bookmarks.add({
+          chapterId: file.chapterId, fileId: file.id, page,
+          label: `Page ${page}`, createdAt: Date.now()
+        });
+      }
+      await loadBookmarks();
+    } catch (cause) {
+      console.error("Could not update PDF bookmark:", cause);
+      setError("This page could not be bookmarked. Your PDF is still saved.");
+    }
+  }
+
   const isBookmarked = bookmarks.some(item => item.page === page);
-  const width = useMemo(() => Math.min(900, Math.max(280, (typeof window !== "undefined" ? window.innerWidth : 390) - 28)), []);
+  const width = Math.min(900, Math.max(280,
+    (typeof window !== "undefined" ? window.innerWidth : 390) - 28
+  ));
 
   return <div className="pdfReader">
     <div className="pdfToolbar">
       <button className="pdfIcon" onClick={onClose} aria-label="Close PDF"><X/></button>
       <div className="pdfFileTitle">{file.name}</div>
-      <button className="pdfIcon" onClick={addBookmark} aria-label="Bookmark this page">
+      <button className="pdfIcon" onClick={() => void addBookmark()} aria-label="Bookmark this page" disabled={!numPages}>
         <Bookmark fill={isBookmarked ? "currentColor" : "none"}/>
       </button>
     </div>
@@ -68,9 +85,9 @@ export default function PDFReader({ file, onClose }: Props) {
       <span>Page <b>{page}</b> / {numPages || "…"}</span>
       <button onClick={() => void changePage(page + 1)} disabled={!numPages || page >= numPages}><ChevronRight size={18}/></button>
       <i/>
-      <button onClick={() => setScale(s => Math.max(.6, +(s - .15).toFixed(2)))}><Minus size={17}/></button>
+      <button onClick={() => setScale(s => Math.max(.6, +(s - .15).toFixed(2)))} aria-label="Zoom out"><Minus size={17}/></button>
       <span>{Math.round(scale * 100)}%</span>
-      <button onClick={() => setScale(s => Math.min(2.2, +(s + .15).toFixed(2)))}><Plus size={17}/></button>
+      <button onClick={() => setScale(s => Math.min(2.2, +(s + .15).toFixed(2)))} aria-label="Zoom in"><Plus size={17}/></button>
     </div>
     <div className="pdfBookmarks">
       {bookmarks.length > 0 ? <><small>BOOKMARKS</small>{bookmarks.map(item =>
@@ -78,18 +95,47 @@ export default function PDFReader({ file, onClose }: Props) {
       )}</> : <small>Tap the bookmark icon to save a page</small>}
     </div>
     <div className="pdfCanvasArea">
-      {url && <Document file={url} onLoadSuccess={({ numPages: total }) => {
-        setNumPages(total); setLoading(false); setError("");
-        if (file.lastPage && file.lastPage > 1) setPage(Math.min(file.lastPage, total));
-      }} onLoadError={() => { setLoading(false); setError("This PDF could not be opened. Try re-uploading the original PDF."); }}>
-        {loading && <p className="pdfHint">Opening PDF…</p>}
-        {error ? <p className="pdfError">{error}</p> :
-          <Page pageNumber={page} width={width * scale} renderTextLayer renderAnnotationLayer />}
-      </Document>}
+      {loading && <p className="pdfHint">Opening PDF…</p>}
+      {error && <p className="pdfError" role="alert">{error}</p>}
+      <Document
+        file={url}
+        loading={null}
+        onLoadSuccess={({ numPages: total }) => {
+          setNumPages(total);
+          setLoading(false);
+          setError("");
+          const resumePage = Math.max(1, Math.min(file.lastPage || 1, total));
+          setPage(resumePage);
+        }}
+        onLoadError={(cause) => {
+          console.error("PDF load failed:", cause);
+          setLoading(false);
+          setError("This PDF couldn't be read. The file may be damaged or unsupported. Try opening the original PDF outside JEE Vault to check it.");
+        }}
+        onSourceError={(cause) => {
+          console.error("PDF source failed:", cause);
+          setLoading(false);
+          setError("JEE Vault couldn't read this saved PDF file. Your saved file has not been deleted.");
+        }}
+      >
+        {numPages > 0 && !error && <Page
+          key={`${file.id ?? file.name}-${page}-${scale}`}
+          pageNumber={page}
+          width={width * scale}
+          renderTextLayer
+          renderAnnotationLayer
+          onRenderSuccess={() => { setLoading(false); setError(""); }}
+          onRenderError={(cause) => {
+            console.error("PDF page render failed:", cause);
+            setLoading(false);
+            setError("The PDF loaded, but this page couldn't be displayed. Try zooming out or opening another page.");
+          }}
+        />}
+      </Document>
     </div>
     <div className="pdfBottom">
-      <button onClick={() => void changePage(1)}>First page</button>
-      <button onClick={() => void changePage(numPages)}>Last page</button>
+      <button onClick={() => void changePage(1)} disabled={!numPages}>First page</button>
+      <button onClick={() => void changePage(numPages)} disabled={!numPages}>Last page</button>
       <span>Your last page is saved automatically</span>
     </div>
   </div>;
