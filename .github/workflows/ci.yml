@@ -19,9 +19,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install dependencies
+      - name: Install app dependencies
         run: npm install
-      - name: Run TypeScript and production build
+      - name: Run app TypeScript and production build
         run: npm run build
       - name: Run short-notes tests
         run: npm run test:short-notes
+      - name: Install Worker dependencies
+        run: npm install --prefix worker
+      - name: Type-check Cloudflare Worker
+        run: npm run check --prefix worker
