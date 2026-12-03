@@ -160,13 +160,13 @@ export default function RobotCompanion({ mood, onMoodChange, studyProgress = "" 
             ? "अभी secure AI tutor connection चालू नहीं है। Chat interface तैयार है, लेकिन मैं बिना जाँचे JEE का उत्तर नहीं बनाऊँगा।"
             : "The secure AI tutor isn't connected yet. The chat interface is ready, but I won't invent a JEE solution."
           : localReply(clean, language, style);
-      const buddyMessage: ChatMessage = { id: `b-${Date.now()}`, role: "buddy", text: answer, mode };
+      const buddyMessage: ChatMessage = { id: `b-${Date.now()}`, role: "buddy" as const, text: answer, mode };
       setMessages(current => [...current, buddyMessage].slice(-30));
       setExpression(chooseMood(clean, answer));
       speak(answer);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Vault Buddy couldn't answer right now.";
-      setMessages(current => [...current, { id: `e-${Date.now()}`, role: "buddy", text: message, mode }].slice(-30));
+      setMessages(current => [...current, { id: `e-${Date.now()}`, role: "buddy" as const, text: message, mode }].slice(-30));
       setExpression("concerned");
     } finally {
       setLoading(false);
@@ -179,7 +179,7 @@ export default function RobotCompanion({ mood, onMoodChange, studyProgress = "" 
       return;
     }
     if (!SpeechRecognitionCtor) {
-      setMessages(current => [...current, { id: `e-${Date.now()}`, role: "buddy", text: language === "hi" ? "इस browser में voice input उपलब्ध नहीं है। आप message type कर सकते हैं।" : "Voice input isn't supported by this browser. Try a recent version of Chrome, or type your message.", mode }].slice(-30));
+      setMessages(current => [...current, { id: `e-${Date.now()}`, role: "buddy" as const, text: language === "hi" ? "इस browser में voice input उपलब्ध नहीं है। आप message type कर सकते हैं।" : "Voice input isn't supported by this browser. Try a recent version of Chrome, or type your message.", mode }].slice(-30));
       setExpression("concerned");
       return;
     }
@@ -194,14 +194,14 @@ export default function RobotCompanion({ mood, onMoodChange, studyProgress = "" 
     };
     instance.onerror = () => {
       setListening(false);
-      setMessages(current => [...current, { id: `e-${Date.now()}`, role: "buddy", text: language === "hi" ? "आवाज़ साफ़ नहीं सुनाई दी। फिर कोशिश करें या message type करें।" : "I couldn't hear that clearly. Please try again or type your message.", mode }].slice(-30));
+      setMessages(current => [...current, { id: `e-${Date.now()}`, role: "buddy" as const, text: language === "hi" ? "आवाज़ साफ़ नहीं सुनाई दी। फिर कोशिश करें या message type करें।" : "I couldn't hear that clearly. Please try again or type your message.", mode }].slice(-30));
     };
     instance.onend = () => setListening(false);
     recognition.current = instance;
     try { instance.start(); setListening(true); }
     catch {
       setListening(false);
-      setMessages(current => [...current, { id: `e-${Date.now()}`, role: "buddy", text: "Microphone couldn't start. Check browser microphone permission.", mode }].slice(-30));
+      setMessages(current => [...current, { id: `e-${Date.now()}`, role: "buddy" as const, text: "Microphone couldn't start. Check browser microphone permission.", mode }].slice(-30));
     }
   }
   function clearConversation() {
