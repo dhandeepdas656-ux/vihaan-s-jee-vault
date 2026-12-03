@@ -1,14 +1,23 @@
+export type BuddyMode = "study" | "personal";
+export type BuddyLanguage = "en" | "hi";
+export type BuddyStyle = "balanced" | "expressive" | "calm";
+export type BuddyHistoryMessage = { role: "user" | "model"; text: string };
+
 const configuredEndpoint = (import.meta as ImportMeta & {
   env?: Record<string, string | undefined>;
 }).env?.VITE_BUDDY_API_URL;
-
-export type BuddyMode = "study" | "personal";
 
 export function isBuddyApiConfigured(): boolean {
   return Boolean(configuredEndpoint);
 }
 
-export async function askBuddy(message: string, mode: BuddyMode): Promise<string> {
+export async function askBuddy(
+  message: string,
+  mode: BuddyMode,
+  language: BuddyLanguage,
+  style: BuddyStyle,
+  history: BuddyHistoryMessage[] = [],
+): Promise<string> {
   if (!configuredEndpoint) {
     throw new Error("Vault Buddy's secure AI service is not connected yet.");
   }
@@ -16,7 +25,13 @@ export async function askBuddy(message: string, mode: BuddyMode): Promise<string
   const response = await fetch(configuredEndpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message, mode }),
+    body: JSON.stringify({
+      message,
+      mode,
+      language,
+      style,
+      history: history.slice(-8),
+    }),
   });
 
   const payload = await response.json().catch(() => ({})) as {
