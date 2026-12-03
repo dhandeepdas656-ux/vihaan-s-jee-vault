@@ -149,3 +149,49 @@ footer button,.importBtn{position:relative;display:flex;align-items:center;gap:7
 .quickNotesEmpty{padding:24px 12px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed var(--border);border-radius:12px}
 @keyframes quickDrawerIn{from{transform:translateX(-18px);opacity:.6}to{transform:translateX(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.quickAccessDrawer{animation:none}}
+
+
+/* Study Music — local Web Audio soundscapes; no bundled audio assets */
+.topbarActions{display:flex;align-items:center;gap:8px}
+.studyMusicTrigger{background:linear-gradient(145deg,#252a58,#3b4c83);color:#bdeaff;border:1px solid #82c8ff55}
+.studyMusicBackdrop{position:fixed;inset:0;z-index:2100;background:#080d20b8;backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+.studyMusicPanel{position:relative;width:min(480px,100%);max-height:min(94dvh,900px);overflow-y:auto;background:var(--bg);border:1px solid var(--border);border-radius:26px;padding:18px;box-shadow:0 24px 80px #0007;animation:musicPanelIn .24s ease-out}
+.studyMusicTop{display:flex;justify-content:space-between;align-items:center}
+.studyMusicEyebrow{font-size:9px;letter-spacing:1.7px;font-weight:800;color:var(--muted)}
+.soundVisual{height:170px;margin:14px 0 10px;border-radius:21px;position:relative;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 50% 48%,#3d5f9a,#17264c 58%,#10152d)}
+.soundOrb{position:relative;width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#e5faff,#8bd8ff 22%,#5374d8 58%,#27376e);box-shadow:0 0 28px #72d8ff88, inset -9px -12px 22px #182b65;animation:orbFloat 4s ease-in-out infinite}
+.soundOrb span,.soundOrb i,.soundOrb b{position:absolute;border:1px solid #bceeff88;border-radius:50%;inset:-13px;animation:orbRing 5s linear infinite}
+.soundOrb i{inset:-25px;opacity:.5;animation-duration:8s;animation-direction:reverse}.soundOrb b{inset:-38px;opacity:.3;animation-duration:11s}
+.sound-pulse .soundVisual{background:radial-gradient(circle,#384d91,#131b3c 70%)}
+.pulseRings i{position:absolute;width:120px;height:120px;border:1px solid #9bdcff88;border-radius:50%;animation:pulseExpand 3.2s ease-out infinite}
+.pulseRings i:nth-child(2){animation-delay:1s}.pulseRings i:nth-child(3){animation-delay:2s}
+.sound-rain .soundVisual{background:linear-gradient(145deg,#183c60,#17234a 65%,#253b68)}
+.rainDrops{position:absolute;inset:0;overflow:hidden}
+.rainDrops i{position:absolute;top:-18px;width:2px;height:22px;border-radius:4px;background:linear-gradient(transparent,#b9eaff);opacity:.65;animation:rainFall 1.25s linear infinite}
+.sound-brown .soundVisual{background:radial-gradient(ellipse,#563d73,#221c43 65%,#15162e)}
+.noiseWaves{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:7px}
+.noiseWaves i{width:5px;height:40px;border-radius:8px;background:#c5a6ff99;animation:noiseWave 1.1s ease-in-out infinite alternate}
+.noiseWaves i:nth-child(2){height:75px;animation-delay:.3s}.noiseWaves i:nth-child(3){height:55px;animation-delay:.6s}
+.sound-keys .soundVisual{background:radial-gradient(ellipse at 50% 100%,#8966a8,#28345f 60%,#151a38)}
+.keyGlow{position:absolute;bottom:-55px;width:210px;height:110px;border-radius:50%;background:#f0caff55;filter:blur(24px);animation:keyGlow 3s ease-in-out infinite alternate}
+.studyMusicHeading h2{font:800 26px Manrope;margin:5px 0}.studyMusicHeading p{font-size:11px;line-height:1.5;color:var(--muted);margin:0 0 15px}
+.soundModeGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.soundModeCard{min-width:0;text-align:left;display:grid;grid-template-columns:24px 1fr;align-items:center;column-gap:8px;row-gap:4px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text)}
+.soundModeCard svg{grid-row:span 2;color:var(--accent)}.soundModeCard b{font-size:12px}.soundModeCard small{grid-column:2;color:var(--muted);font-size:9px;line-height:1.35}
+.soundModeCard.active{border-color:#8b83ff;background:var(--soft);box-shadow:0 0 0 1px #8177ff33}
+.soundPlayer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;margin-top:12px;border-top:1px solid var(--border)}
+.soundNow{display:flex;align-items:center;gap:9px;min-width:0}.soundNow b,.soundNow small{display:block}.soundNow b{font-size:12px}.soundNow small{font-size:9px;color:var(--muted);margin-top:3px}
+.soundLiveDot{width:8px;height:8px;border-radius:50%;background:#85859b;flex:none}.soundLiveDot.live{background:#51d6ad;box-shadow:0 0 0 5px #51d6ad22;animation:livePulse 1.5s infinite}
+.soundPlayButton{border:0;border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:7px;background:var(--gradient);color:white;font-weight:700;font-size:12px}
+.soundVolume{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted)}.soundVolume input{flex:1;min-width:50px;accent-color:var(--accent)}.soundVolume b{font-size:10px;color:var(--text);width:32px;text-align:right}
+.soundFootnote{font-size:9px;line-height:1.5;color:var(--muted);margin:12px 0 2px}
+@keyframes musicPanelIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes orbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes orbRing{to{transform:rotate(360deg) scale(1.08)}}
+@keyframes pulseExpand{0%{transform:scale(.5);opacity:.8}100%{transform:scale(2.1);opacity:0}}
+@keyframes rainFall{to{transform:translateY(210px);opacity:0}}
+@keyframes noiseWave{to{transform:scaleY(.35);opacity:.45}}
+@keyframes keyGlow{to{transform:scale(1.3);opacity:.55}}
+@keyframes livePulse{50%{box-shadow:0 0 0 8px #51d6ad08}}
+@media(max-width:390px){.studyMusicPanel{padding:14px}.soundVisual{height:145px}.soundModeCard{padding:10px}.studyMusicHeading h2{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.studyMusicPanel *,.soundVisual *{animation:none!important}}
