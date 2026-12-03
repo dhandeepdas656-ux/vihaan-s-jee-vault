@@ -51,12 +51,19 @@ export default {
     if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, origin, true);
     if (!env.GEMINI_API_KEY) return json({ error: "The AI service is not configured yet." }, 503, origin, true);
 
-    const contentLength = Number(request.headers.get("Content-Length") || "0");
-    if (contentLength > MAX_BODY_BYTES) return json({ error: "Message is too large." }, 413, origin, true);
+    let rawBody: string;
+    try {
+      rawBody = await request.text();
+    } catch {
+      return json({ error: "Could not read request body." }, 400, origin, true);
+    }
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return json({ error: "Message is too large." }, 413, origin, true);
+    }
 
     let body: { message?: unknown; mode?: unknown };
     try {
-      body = await request.json() as { message?: unknown; mode?: unknown };
+      body = JSON.parse(rawBody) as { message?: unknown; mode?: unknown };
     } catch {
       return json({ error: "Invalid JSON request." }, 400, origin, true);
     }
