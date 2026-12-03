@@ -80,7 +80,7 @@ footer button,.importBtn{position:relative;display:flex;align-items:center;gap:7
 
 
 /* Vault Buddy — removable animated companion */
-.robotCompanion{position:fixed;z-index:8;right:max(14px,calc((100vw - 760px)/2 + 18px));bottom:16px;width:104px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.robotCompanion{position:fixed;z-index:1000;right:max(14px,calc((100vw - 760px)/2 + 18px));bottom:calc(16px + env(safe-area-inset-bottom, 0px));width:104px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .robotCharacter,.robotDismiss,.robotBubbleClose{pointer-events:auto}
 .robotCharacter{position:relative;width:88px;height:104px;border:0;background:transparent;padding:0;cursor:pointer;filter:drop-shadow(0 8px 10px #4f83c533);animation:robotFloat 3.2s ease-in-out infinite}
 .robot-aura{position:absolute;width:76px;height:76px;left:6px;top:10px;border-radius:50%;background:radial-gradient(circle,#79dfff38,transparent 70%);filter:blur(5px)}
@@ -100,7 +100,7 @@ footer button,.importBtn{position:relative;display:flex;align-items:center;gap:7
 .robotDismiss{position:absolute;right:0;top:-5px;width:21px;height:21px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;background:var(--panel);color:var(--muted);z-index:3}
 .robotBubble{pointer-events:auto;position:absolute;right:4px;bottom:127px;width:min(230px,calc(100vw - 40px));padding:13px 28px 13px 14px;border:1px solid var(--border);border-radius:15px 15px 4px 15px;background:var(--panel);color:var(--text);font-size:12px;line-height:1.5;box-shadow:0 10px 30px var(--shadow);animation:robotPop .2s ease-out}
 .robotBubbleClose{position:absolute;right:7px;top:7px;border:0;background:transparent;color:var(--muted);padding:2px}
-.robotRestore{position:fixed;z-index:8;right:14px;bottom:16px;border:1px solid var(--border);border-radius:22px;padding:9px 12px;background:var(--panel);color:var(--text);box-shadow:0 5px 18px var(--shadow);display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700}
+.robotRestore{position:fixed;z-index:1000;right:14px;bottom:calc(16px + env(safe-area-inset-bottom, 0px));border:1px solid var(--border);border-radius:22px;padding:9px 12px;background:var(--panel);color:var(--text);box-shadow:0 5px 18px var(--shadow);display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700}
 .mood-celebrate{animation:robotCelebrate .55s ease-in-out 3}.mood-thinking .robot-antenna i{background:#ffd36c;box-shadow:0 0 12px #ffd36c}.mood-thinking .robot-mouth{width:8px;height:2px;border:0;background:#5482a3;top:37px}.mood-sleepy .robot-eyes i{height:3px;transform:translateY(4px)}.mood-sleepy .robot-mouth{border:0;border-top:2px solid #5482a3;border-radius:50%;top:37px}.mood-sad .robot-mouth{border:0;border-top:2px solid #5482a3;border-radius:50%;top:38px}.mood-sad .robot-cheek{background:#8fc9ef88}
 @keyframes robotFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
 @keyframes robotBlink{0%,45%,49%,100%{transform:scaleY(1)}47%,48%{transform:scaleY(.12)}}
