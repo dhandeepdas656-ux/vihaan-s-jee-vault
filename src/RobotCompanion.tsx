@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Bot, X, Mic, MicOff, Send, Volume2, VolumeX, MessageCircle, BookOpen } from "lucide-react";
+import { askBuddy, isBuddyApiConfigured } from "./buddyApi";
 
 type Mood = "happy" | "thinking" | "celebrate" | "sleepy" | "sad";
 type Props = { mood: Mood; onMoodChange: (mood: Mood) => void };
@@ -46,6 +47,8 @@ export default function RobotCompanion({ mood, onMoodChange }: Props) {
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const aiConfigured = isBuddyApiConfigured();
   const recognition = useRef<SpeechRecognitionLike | null>(null);
   const activeMood = temporaryMood ?? mood;
   const SpeechRecognitionCtor = typeof window !== "undefined"
@@ -90,17 +93,28 @@ export default function RobotCompanion({ mood, onMoodChange }: Props) {
     utterance.onerror = () => setSpeaking(false);
     window.speechSynthesis.speak(utterance);
   }
-  function sendMessage(value = input) {
+  async function sendMessage(value = input) {
     const clean = value.trim();
-    if (!clean) return;
+    if (!clean || loading) return;
     setInput("");
+    setLoading(true);
     setExpression("thinking");
-    const answer = mode === "study"
-      ? "Study mode is being prepared. I can show the conversation interface now, but I need the secure JEE AI backend before I can reliably solve questions. I won't guess at academic answers."
-      : localReply(clean);
-    setReply(answer);
-    setExpression(/glad|welcome|steady/.test(answer.toLowerCase()) ? "happy" : "thinking");
-    speak(answer);
+    try {
+      const answer = aiConfigured
+        ? await askBuddy(clean, mode)
+        : mode === "study"
+          ? "The secure AI tutor is not connected yet. The chat interface is ready, but I won't invent a JEE solution."
+          : localReply(clean);
+      setReply(answer);
+      setExpression(/glad|welcome|steady|great/.test(answer.toLowerCase()) ? "happy" : "thinking");
+      speak(answer);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Vault Buddy couldn't answer right now.";
+      setReply(message);
+      setExpression("sad");
+    } finally {
+      setLoading(false);
+    }
   }
   function toggleMic() {
     if (listening) {
@@ -141,16 +155,16 @@ export default function RobotCompanion({ mood, onMoodChange }: Props) {
         <button className={mode === "study" ? "active" : ""} onClick={() => { setMode("study"); setExpression("thinking"); }}><BookOpen size={14}/> Study</button>
         <button className={mode === "personal" ? "active" : ""} onClick={() => { setMode("personal"); setExpression("happy"); }}><MessageCircle size={14}/> Personal</button>
       </div>
-      <div className="buddyReply" aria-live="polite">{reply}</div>
+      <div className="buddyReply" aria-live="polite">{loading ? "Buddy is thinking…" : reply}</div>
       <form className="buddyComposer" onSubmit={event => { event.preventDefault(); sendMessage(); }}>
         <input value={input} onChange={event => setInput(event.target.value)} placeholder={mode === "study" ? "Ask about a JEE topic…" : "Talk to Buddy…"} aria-label="Message Vault Buddy"/>
-        <button type="submit" aria-label="Send message" disabled={!input.trim()}><Send size={16}/></button>
+        <button type="submit" aria-label="Send message" disabled={!input.trim() || loading}><Send size={16}/></button>
       </form>
       <div className="buddyVoiceControls">
         <button onClick={toggleMic} className={listening ? "active" : ""} aria-label={listening ? "Stop microphone" : "Start microphone"}>{listening ? <MicOff size={16}/> : <Mic size={16}/>} {listening ? "Stop" : "Talk"}</button>
         <button onClick={() => { setVoiceEnabled(value => !value); if (voiceEnabled) window.speechSynthesis?.cancel(); }} aria-label={voiceEnabled ? "Mute voice" : "Enable voice"}>{voiceEnabled ? <Volume2 size={16}/> : <VolumeX size={16}/>} {voiceEnabled ? "Voice on" : "Voice off"}</button>
       </div>
-      <p className="buddyDisclaimer">Early preview: basic local replies and browser speech. AI-powered answers are not connected yet.</p>
+      <p className="buddyDisclaimer">{aiConfigured ? "AI replies are powered by Gemini. Messages you send are shared with Google; avoid passwords, private documents, and sensitive personal details. Your PDFs are not sent automatically." : "Preview mode: personal replies are local. Connect the secure AI service to enable real JEE tutoring. Your PDFs are never sent automatically."}</p>
     </section>}
     <button className="robotDismiss" onClick={hide} aria-label="Hide robot companion" title="Hide buddy"><X size={13}/></button>
     <button className={`robotCharacter mood-${activeMood} ${speaking ? "is-speaking" : ""} ${listening ? "is-listening" : ""}`} onClick={() => setOpen(value => !value)} aria-label="Open Vault Buddy talking mode" aria-expanded={open}>
