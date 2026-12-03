@@ -61,6 +61,6 @@
 - Verify: `npm run build`
 - Verify: live browser smoke test after deployment.
 
-- [ ] Run catalog validation and production build.
-- [ ] Inspect drawer and at least one link for each subject in browser.
-- [ ] Confirm the production deployment succeeds.
+- [x] Run catalog validation and production build (GitHub Actions: test and build passed).
+- [x] Inspect drawer, subject tabs, search, and links for all three subjects in the live browser.
+- [x] Confirm the production deployment succeeds (GitHub Pages deploy job passed).
