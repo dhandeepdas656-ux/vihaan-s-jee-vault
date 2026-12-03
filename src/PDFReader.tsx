@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 import { useEffect, useMemo, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
@@ -7,13 +6,12 @@ import { db, type PageBookmark, type StudyFile } from "./db";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 
-// Import the worker as a Vite asset so GitHub Pages receives the correct
-// base-prefixed URL instead of a URL relative to this source module.
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 type Props = { file: StudyFile; onClose: () => void };
 
 export default function PDFReader({ file, onClose }: Props) {
+  const [pdfData, setPdfData] = useState<Uint8Array | null>(null);
   const [numPages, setNumPages] = useState(0);
   const [page, setPage] = useState(Math.max(1, file.lastPage || 1));
   const [scale, setScale] = useState(1);
@@ -21,9 +19,33 @@ export default function PDFReader({ file, onClose }: Props) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
-  // Keep the PDF source stable during rendering and release its URL on close.
-  const url = useMemo(() => URL.createObjectURL(file.blob), [file.blob]);
-  useEffect(() => () => URL.revokeObjectURL(url), [url]);
+  // Read the saved Blob directly into memory. This avoids mobile WebView/Chrome
+  // failures when PDF.js is given a temporary blob: URL from IndexedDB.
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+    setPdfData(null);
+    setNumPages(0);
+    file.blob.arrayBuffer().then(buffer => {
+      if (cancelled) return;
+      if (buffer.byteLength === 0) {
+        setError("This saved PDF is empty (0 bytes). Please add the original PDF again.");
+        setLoading(false);
+        return;
+      }
+      setPdfData(new Uint8Array(buffer));
+    }).catch(cause => {
+      console.error("Could not read saved PDF Blob:", cause);
+      if (!cancelled) {
+        setError("JEE Vault couldn't read this saved PDF from device storage. The saved file has not been deleted.");
+        setLoading(false);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [file.blob]);
+
+  const pdfSource = useMemo(() => pdfData ? { data: pdfData } : null, [pdfData]);
 
   async function loadBookmarks() {
     if (!file.id) return;
@@ -38,13 +60,9 @@ export default function PDFReader({ file, onClose }: Props) {
   async function changePage(next: number) {
     const safe = Math.max(1, Math.min(numPages || 1, next));
     setPage(safe);
-    setError("");
     if (file.id) {
-      try {
-        await db.files.update(file.id, { lastPage: safe });
-      } catch (cause) {
-        console.error("Could not save PDF reading position:", cause);
-      }
+      try { await db.files.update(file.id, { lastPage: safe }); }
+      catch (cause) { console.error("Could not save PDF reading position:", cause); }
     }
   }
 
@@ -52,18 +70,15 @@ export default function PDFReader({ file, onClose }: Props) {
     if (!file.id || !numPages) return;
     try {
       const exists = await db.bookmarks.where({ fileId: file.id, page }).first();
-      if (exists?.id) {
-        await db.bookmarks.delete(exists.id);
-      } else {
-        await db.bookmarks.add({
-          chapterId: file.chapterId, fileId: file.id, page,
-          label: `Page ${page}`, createdAt: Date.now()
-        });
-      }
+      if (exists?.id) await db.bookmarks.delete(exists.id);
+      else await db.bookmarks.add({
+        chapterId: file.chapterId, fileId: file.id, page,
+        label: `Page ${page}`, createdAt: Date.now()
+      });
       await loadBookmarks();
     } catch (cause) {
       console.error("Could not update PDF bookmark:", cause);
-      setError("This page could not be bookmarked. Your PDF is still saved.");
+      setError("This page couldn't be bookmarked. Your PDF is still saved.");
     }
   }
 
@@ -97,25 +112,24 @@ export default function PDFReader({ file, onClose }: Props) {
     <div className="pdfCanvasArea">
       {loading && <p className="pdfHint">Opening PDF…</p>}
       {error && <p className="pdfError" role="alert">{error}</p>}
-      <Document
-        file={url}
+      {pdfSource && <Document
+        file={pdfSource}
         loading={null}
         onLoadSuccess={({ numPages: total }) => {
           setNumPages(total);
           setLoading(false);
           setError("");
-          const resumePage = Math.max(1, Math.min(file.lastPage || 1, total));
-          setPage(resumePage);
+          setPage(Math.max(1, Math.min(file.lastPage || 1, total)));
         }}
         onLoadError={(cause) => {
-          console.error("PDF load failed:", cause);
+          console.error("PDF.js could not parse the saved file:", cause);
           setLoading(false);
-          setError("This PDF couldn't be read. The file may be damaged or unsupported. Try opening the original PDF outside JEE Vault to check it.");
+          setError(`PDF.js couldn't open this file: ${cause instanceof Error ? cause.message : String(cause)}`);
         }}
         onSourceError={(cause) => {
-          console.error("PDF source failed:", cause);
+          console.error("PDF source error:", cause);
           setLoading(false);
-          setError("JEE Vault couldn't read this saved PDF file. Your saved file has not been deleted.");
+          setError("JEE Vault couldn't read the PDF data from device storage. Your saved file has not been deleted.");
         }}
       >
         {numPages > 0 && !error && <Page
@@ -128,10 +142,10 @@ export default function PDFReader({ file, onClose }: Props) {
           onRenderError={(cause) => {
             console.error("PDF page render failed:", cause);
             setLoading(false);
-            setError("The PDF loaded, but this page couldn't be displayed. Try zooming out or opening another page.");
+            setError(`The PDF loaded, but page ${page} couldn't render: ${cause instanceof Error ? cause.message : String(cause)}`);
           }}
         />}
-      </Document>
+      </Document>}
     </div>
     <div className="pdfBottom">
       <button onClick={() => void changePage(1)} disabled={!numPages}>First page</button>
