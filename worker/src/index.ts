@@ -131,7 +131,6 @@ export default {
             systemInstruction: { parts: [{ text: systemInstruction }] },
             contents: [{ role: "user", parts: [{ text: body.message.trim() }] }],
             generationConfig: {
-              temperature: mode === "study" ? 0.2 : 0.65,
               maxOutputTokens: MAX_OUTPUT_TOKENS,
             },
           }),
