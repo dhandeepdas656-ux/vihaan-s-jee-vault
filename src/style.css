@@ -287,3 +287,42 @@ footer button,.importBtn{position:relative;display:flex;align-items:center;gap:7
 .pyqMockLink{margin-top:12px;background:var(--soft);color:var(--accent);border:1px solid var(--border)}
 .pyqTip{display:flex;gap:10px;margin-top:16px;padding:12px;border-radius:12px;background:var(--soft);color:var(--muted);font-size:10px;line-height:1.55}.pyqTip svg{flex:none;color:var(--accent)}.pyqTip b{color:var(--text)}
 @media(min-width:600px){.pyqFocusGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pyqHero{padding:28px}}
+
+
+/* Interactive mock practice */
+.mockPractice{padding:0 0 36px}
+.mockHeader{margin:5px 0 18px}.mockHeader h2{font:800 25px Manrope;margin:7px 0}.mockHeader p,.mockMuted{font-size:11px;line-height:1.55;color:var(--muted)}
+.mockExamBar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
+.mockExamBar span{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.mockExamBar button{border:0;border-radius:9px;background:var(--soft);color:var(--accent);padding:8px 12px;font-size:11px;font-weight:700}
+.mockQuestionPalette{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:7px;margin:15px 0}
+.mockQuestionPalette button{aspect-ratio:1;border:1px solid var(--border);border-radius:10px;background:var(--panel);font-size:12px;font-weight:700}
+.mockQuestionPalette button.current{outline:2px solid var(--accent);outline-offset:1px}
+.mockQuestionPalette button.answered{background:#257b5940;border-color:#319b70}
+.mockQuestionPalette button.marked{box-shadow:inset 0 -4px #d6a344}
+.mockQuestionCard{padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--panel)}
+.mockQuestionMeta{display:flex;justify-content:space-between;gap:10px;font-size:10px;letter-spacing:1px;color:var(--muted)}
+.mockQuestionMeta b{color:var(--accent);letter-spacing:0}
+.mockQuestionCard h3{font:700 16px/1.55 Manrope;margin:17px 0}
+.mockOptions{display:grid;gap:9px}
+.mockOptions button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--border);border-radius:11px;background:var(--panel2);padding:11px;color:var(--text);font-size:12px}
+.mockOptions button.selected{border-color:var(--accent);background:var(--soft)}
+.mockOptions button>span{width:25px;height:25px;flex:none;display:grid;place-items:center;border-radius:8px;background:var(--panel);color:var(--accent);font-weight:800}
+.mockQuestionActions,.mockPager,.mockActions{display:flex;justify-content:space-between;gap:8px;margin-top:13px;flex-wrap:wrap}
+.mockQuestionActions button{display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--muted);font-size:10px;padding:8px 3px}
+.mockQuestionActions button.marked{color:#d6a344}
+.mockPager button,.mockActions button{display:flex;align-items:center;gap:6px}
+.mockPager button:disabled{opacity:.4;cursor:not-allowed}
+.mockLegend{display:flex;justify-content:center;gap:13px;flex-wrap:wrap;margin:15px 0;font-size:9px;color:var(--muted)}
+.mockLegend span{display:flex;align-items:center;gap:5px}.mockLegend i{width:9px;height:9px;border-radius:3px;background:var(--panel2);border:1px solid var(--border)}
+.mockLegend i.answered{background:#319b70}.mockLegend i.marked{background:#d6a344}.mockDisclaimer{font-size:10px;line-height:1.5;color:var(--muted);text-align:center;margin-top:18px}
+.mockScoreCard{display:flex;flex-direction:column;align-items:center;gap:7px;padding:22px;border-radius:16px;background:var(--soft);color:var(--accent)}
+.mockScoreCard strong{font:800 35px Manrope}.mockScoreCard span{font-size:10px;color:var(--muted);text-align:center}
+.mockResultGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.mockResultGrid>div{padding:12px 6px;text-align:center;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
+.mockResultGrid b{display:block;font:800 22px Manrope}.mockResultGrid span{font-size:10px;color:var(--muted)}
+.mockSectionTitle{margin:22px 0 10px}.mockSectionTitle h3{font:800 15px Manrope;margin:0}
+.mockSubjectResult{display:grid;grid-template-columns:1fr auto;gap:6px;margin:12px 0;font-size:11px}.mockSubjectResult>span{color:var(--muted)}.mockSubjectResult>div{grid-column:1/-1;height:7px;background:var(--panel2);border-radius:8px;overflow:hidden}.mockSubjectResult i{display:block;height:100%;background:var(--gradient);border-radius:8px}
+.mockReviewList{display:grid;gap:9px;margin-top:15px}.mockReviewItem{padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}.mockReviewItem>b{font-size:11px;color:var(--accent)}.mockReviewItem p{font-size:12px;line-height:1.5}.mockReviewItem>span{font-size:10px;font-weight:700}.mockReviewItem>span.right{color:#42b883}.mockReviewItem>span.wrong{color:#e17a89}.mockReviewItem .mockExplanation{font-size:11px;color:var(--muted)}
+.mockAttempt{display:grid;grid-template-columns:1fr auto;gap:4px;padding:10px 0;border-bottom:1px solid var(--border)}.mockAttempt span,.mockAttempt small{font-size:10px;color:var(--muted)}.mockAttempt b{font-size:12px;color:var(--accent)}.mockAttempt small{grid-column:1/-1}
+@media(max-width:390px){.mockQuestionCard{padding:12px}.mockQuestionCard h3{font-size:14px}.mockExamBar span{font-size:10px}.mockQuestionPalette{gap:5px}}
