@@ -144,7 +144,7 @@ export default function DailyWisdom(){
    <button role="tab" aria-selected={view==="anime"} className={view==="anime"?"active":""} onClick={()=>setView("anime")}>✦ Anime Wisdom</button>
   </div>
   {view==="anime" ? <section className="animeWisdom">
-   <div className={"animeQuoteScene scene-"+quote.mood}>
+   <div className={"animeQuoteScene scene-"+quote.mood} style={{backgroundImage:`linear-gradient(180deg,rgba(9,23,49,.12) 0%,rgba(9,23,49,.18) 42%,rgba(8,19,39,.76) 100%),url("${import.meta.env.BASE_URL}anime-scenes.webp")`,backgroundSize:"cover,200% 200%",backgroundPosition:`center,${["left top","right top","left bottom","right bottom"][quoteIndex%4]}`,backgroundRepeat:"no-repeat,no-repeat"}}>
     <div className="animeSkyGlow"/><div className="animeMoon"/><div className="animeCloud animeCloudOne"/><div className="animeCloud animeCloudTwo"/>
     <div className="animeHorizon"/><div className="animeHill animeHillBack"/><div className="animeHill animeHillFront"/>
     <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(quoteIndex+1).padStart(2,"0")} / 20</span></div>
