@@ -172,19 +172,33 @@ export default function PhysicsQuestionBank() {
     .filter(item => chapter === "All chapters" || item.chapter === chapter)
     .flatMap(item => item.topics), [chapter]);
 
-  const visible = useMemo(() => questions.filter(q =>
-    (chapter === "All chapters" || q.chapter === chapter) &&
-    (topic === "All topics" || q.topic === topic) &&
-    (level === "All levels" || q.level === level) &&
-    (practiceRoute === "all" || quickPriorityChapters.has(q.chapter)) &&
-    (query.trim() === "" || `${q.chapter} ${q.topic} ${q.prompt}`.toLowerCase().includes(query.toLowerCase()))
-  ), [chapter, topic, level, query, practiceRoute]);
+  const visible = useMemo(() => {
+    const filtered = questions.filter(q =>
+      (chapter === "All chapters" || q.chapter === chapter) &&
+      (topic === "All topics" || q.topic === topic) &&
+      (level === "All levels" || q.level === level) &&
+      (practiceRoute === "all" || quickPriorityChapters.has(q.chapter)) &&
+      (query.trim() === "" || `${q.chapter} ${q.topic} ${q.prompt}`.toLowerCase().includes(query.toLowerCase()))
+    );
+    if (practiceRoute === "important") {
+      const rank = new Map(recentAnalysis.map(item => [item.chapter, item.rank]));
+      filtered.sort((a, b) => (rank.get(a.chapter) ?? 99) - (rank.get(b.chapter) ?? 99) || a.id - b.id);
+    }
+    return filtered;
+  }, [chapter, topic, level, query, practiceRoute]);
 
   const attempted = Object.keys(answers).length;
   const correct = questions.filter(q => answers[q.id] === q.answer).length;
   const completedTopics = topicMap.flatMap(group => group.topics)
     .filter(name => questions.some(q => q.topic === name && done.includes(q.id))).length;
   const totalTopics = topicMap.reduce((sum, group) => sum + group.topics.length, 0);
+  const topicCoverage = topicMap.flatMap(group => group.topics.map(name => ({
+    name,
+    chapter: group.chapter,
+    count: questions.filter(q => q.topic === name).length
+  })));
+  const topicsAtTarget = topicCoverage.filter(item => item.count >= 10).length;
+  const questionsNeeded = topicCoverage.reduce((sum, item) => sum + Math.max(0, 10 - item.count), 0);
 
   function chooseAnswer(id: number, option: number) {
     setAnswers(previous => {
@@ -221,8 +235,10 @@ export default function PhysicsQuestionBank() {
         <div><b>{topicMap.length}</b><span>Chapters mapped</span></div>
         <div><b>{questions.length}</b><span>Questions available</span></div>
         <div><b>{correct}/{attempted}</b><span>Correct / attempted</span></div>
+        <div><b>{topicsAtTarget}/{totalTopics}</b><span>Topics with 10+ questions</span></div>
       </div>
       <div className="physicsBankProgress"><div><span>Topics with at least one marked-solved question</span><b>{completedTopics}/{totalTopics}</b></div><i><span style={{width:`${completedTopics/totalTopics*100}%`}}/></i></div>
+      <div className="physicsCoverageProgress"><div><span>Question-bank target: 10 questions per topic</span><b>{topicsAtTarget}/{totalTopics} topics complete</b></div><i><span style={{width:`${topicsAtTarget/totalTopics*100}%`}}/></i><small>{questionsNeeded} additional questions needed to reach the minimum across all mapped topics. Counts reflect questions actually in the bank.</small></div>
     </header>
 
     <div className="physicsBankNotice"><Star size={16}/><span><b>Priority guide:</b> High and Medium are revision priorities, not predictions. A topic is not considered mastered just because one question is solved.</span></div>
