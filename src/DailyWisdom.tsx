@@ -201,6 +201,18 @@ const characterQuotes: CharacterQuote[] = [
 ];
 
 
+
+const animeArtFile=(series:string)=>{
+ const s=series.toLowerCase();
+ if(s.startsWith("frieren")) return "frieren.svg";
+ if(s.includes("hunter")) return "hunter-hunter.svg";
+ return s.replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".svg";
+};
+const wisdomArtIcon=(category:string)=>{
+ const icons:Record<string,string>={"Future & Planning":"🧭","Psychology":"🧠","Money & Financial Literacy":"✦","Communication":"💬","Career & Skills":"🏔️","Technology":"⌘","Discover Neuroscience":"🧬","Decision Making":"🔀","Digital Safety":"🛡️","Learning & Habits":"📖"};
+ return icons[category]||"✦";
+};
+
 const wisdomArtFile=(category:string)=>{
  const map:Record<string,string>={
  "Future & Planning":"career.svg","Psychology":"psychology.svg","Money & Financial Literacy":"money.svg",
@@ -237,7 +249,7 @@ export default function DailyWisdom(){
   </div>
   {view==="anime" ? <section className="animeWisdom" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.reelY=String(e.touches[0].clientY);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.reelY||0),diff=e.changedTouches[0].clientY-start;if(Math.abs(diff)>55)moveQuote(diff<0?1:-1);}}>
    <div className="animeReelProgress" aria-label="Quote progress">{dailyQuotes.map((q,i)=><button key={i} aria-label={"Go to quote "+(i+1)} className={i===quoteIndex?"current":i<quoteIndex?"watched":""} onClick={()=>setQuoteIndex(i)} />)}</div>
-   <div className={"animeQuoteScene scene-"+quote.mood+" series-"+quote.series.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")} style={{backgroundImage:`linear-gradient(180deg,rgba(9,23,49,.04) 0%,rgba(9,23,49,.08) 35%,rgba(8,19,39,.82) 100%),url("${import.meta.env.BASE_URL}${quote.character?`anime-art/${quote.series.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}.svg`:"anime-scenes.webp"}")`,backgroundSize:"cover,cover",backgroundPosition:"center,center",backgroundRepeat:"no-repeat,no-repeat"}}>
+   <div className={"animeQuoteScene scene-"+quote.mood+" series-"+quote.series.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")} style={{backgroundImage:`linear-gradient(180deg,rgba(9,23,49,.04) 0%,rgba(9,23,49,.08) 35%,rgba(8,19,39,.82) 100%),url("${import.meta.env.BASE_URL}${quote.character?`anime-art/${animeArtFile(quote.series)}`:"anime-scenes.webp"}")`,backgroundSize:"cover,cover",backgroundPosition:"center,center",backgroundRepeat:"no-repeat,no-repeat"}}>
     <div className="animeSkyGlow"/><div className="animeMoon"/><div className="animeCloud animeCloudOne"/><div className="animeCloud animeCloudTwo"/>
     <div className="animeHorizon"/><div className="animeHill animeHillBack"/><div className="animeHill animeHillFront"/>
     <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(quoteIndex+1).padStart(2,"0")} / {dailyQuotes.length}</span></div>
@@ -250,7 +262,7 @@ export default function DailyWisdom(){
   </section> : <>
   <div className="wisdomProgress"><i><span style={{width:(done.length*10)+"%"}}/></i></div>
   <article className="wisdomVertical" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.touchX=String(e.touches[0].clientX);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.touchX||0),diff=e.changedTouches[0].clientX-start;if(Math.abs(diff)>45)move(diff<0?1:-1);}}>
-   <div className="wisdomVisual" style={{backgroundImage:`linear-gradient(180deg,rgba(9,25,48,.08) 0%,rgba(9,25,48,.14) 35%,rgba(7,20,38,.84) 100%),url("${import.meta.env.BASE_URL}wisdom-art/${wisdomArtFile(lesson.category)}")`,backgroundSize:"cover",backgroundPosition:"center"}}><div className="wisdomVisualTop"><span><Sparkles size={14}/> DAILY WISDOM</span><span>{String(index+1).padStart(2,"0")} / 10</span></div><div className="wisdomVisualCore"><span className="wisdomPill">{lesson.category}</span><small>THE IDEA</small><h3>{lesson.hook}</h3><p>{theme.topic}</p></div><div className="wisdomVisualBottom"><span>30 DAYS · 300 LESSONS</span><button onClick={()=>toggle(lesson.title,saved,setSaved,"jee-vault-wisdom-saved")} aria-label={saved.includes(lesson.title)?"Unsave lesson":"Save lesson"}>{saved.includes(lesson.title)?<BookmarkCheck/>:<Bookmark/>}</button></div></div>
+   <div className="wisdomVisual" style={{backgroundImage:`linear-gradient(180deg,rgba(9,25,48,.08) 0%,rgba(9,25,48,.14) 35%,rgba(7,20,38,.84) 100%),url("${import.meta.env.BASE_URL}wisdom-art/${wisdomArtFile(lesson.category)}")`,backgroundSize:"cover",backgroundPosition:"center"}}><div className="wisdomVisualTop"><span><Sparkles size={14}/> DAILY WISDOM</span><span>{String(index+1).padStart(2,"0")} / 10</span></div><div className="wisdomVisualCore"><span className="wisdomPill">{lesson.category}</span><div className="wisdomTopicIcon" aria-hidden="true">{wisdomArtIcon(lesson.category)}</div><small>THE IDEA</small><h3>{lesson.hook}</h3><p>{theme.topic}</p></div><div className="wisdomVisualBottom"><span>30 DAYS · 300 LESSONS</span><button onClick={()=>toggle(lesson.title,saved,setSaved,"jee-vault-wisdom-saved")} aria-label={saved.includes(lesson.title)?"Unsave lesson":"Save lesson"}>{saved.includes(lesson.title)?<BookmarkCheck/>:<Bookmark/>}</button></div></div>
    <div className="wisdomText"><h3>{lesson.title}</h3><p>{lesson.idea}</p><div><b>Example</b><p>{lesson.example}</p></div><div className="wisdomTakeaway"><b>Try this today</b><p>{lesson.action}</p></div><button className={"wisdomLearn "+(done.includes(lesson.title)?"complete":"")} onClick={()=>toggle(lesson.title,done,setDone,"jee-vault-wisdom-done-"+key)}>{done.includes(lesson.title)?<><Check size={16}/> Learned</>:<>Mark as learned</>}</button></div>
   </article>
   <div className="wisdomNav"><button onClick={()=>move(-1)} disabled={index===0}><ChevronLeft size={17}/> Previous</button><div>{lessons.map((_,i)=><button key={i} className={index===i?"active":done.includes(lessons[i].title)?"learned":""} onClick={()=>setIndex(i)} aria-label={"Open lesson "+(i+1)}/>)}</div><button onClick={()=>move(1)} disabled={index===9}>Next <ChevronRight size={17}/></button></div>
