@@ -21,7 +21,17 @@ export default function QuickAccess({ onSelectSubject, openNotesRequest = 0 }: Q
   const [activeSubject, setActiveSubject] = useState<NotesSubject>("Physics");
   const [query, setQuery] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  useEffect(() => {\n    if (openNotesRequest > 0) {\n      setOpen(true);\n      setShowNotes(true);\n      setActiveSubject("Physics");\n      setQuery("");\n      setFavoritesOnly(false);\n    }\n  }, [openNotesRequest]);\n\n  const [favorites, setFavorites] = useState<string[]>(() => {
+  useEffect(() => {
+    if (openNotesRequest > 0) {
+      setOpen(true);
+      setShowNotes(true);
+      setActiveSubject("Physics");
+      setQuery("");
+      setFavoritesOnly(false);
+    }
+  }, [openNotesRequest]);
+
+  const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(favoriteKey) || "[]");
       return Array.isArray(saved) ? saved.filter((value): value is string => typeof value === "string") : [];
