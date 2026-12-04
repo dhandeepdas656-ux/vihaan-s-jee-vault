@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { BookOpenCheck, CheckCircle2, ChevronDown, ChevronUp, Filter, RotateCcw, Star } from "lucide-react";
+import { BookOpenCheck, CheckCircle2, ChevronDown, ChevronUp, RotateCcw, Star } from "lucide-react";
 
 type Item = {
   id: number; chapter: string; topic: string; priority: "High" | "Medium" | "Core";
