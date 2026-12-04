@@ -28,6 +28,7 @@ export default function PDFReader({ file, onClose }: Props) {
     let cancelled = false;
     setLoading(true);
     setError("");
+    setUseBrowserViewer(false);
     setPdfData(null);
     setNumPages(0);
     file.blob.arrayBuffer().then(buffer => {
@@ -115,7 +116,8 @@ export default function PDFReader({ file, onClose }: Props) {
     <div className="pdfCanvasArea">
       {loading && <p className="pdfHint">Opening PDF…</p>}
       {error && <p className="pdfError" role="alert">{error}</p>}
-      {pdfSource && <Document
+      {useBrowserViewer && <div className="pdfBrowserFallback"><iframe title="PDF preview" src={browserPdfUrl} /><a href={browserPdfUrl} target="_blank" rel="noopener noreferrer">Open PDF in browser</a><a href={browserPdfUrl} download={file.name}>Download original PDF</a></div>}
+      {pdfSource && !useBrowserViewer && <Document
         file={pdfSource}
         loading={null}
         onLoadSuccess={({ numPages: total }) => {
@@ -132,7 +134,8 @@ export default function PDFReader({ file, onClose }: Props) {
         onSourceError={(cause) => {
           console.error("PDF source error:", cause);
           setLoading(false);
-          setError("JEE Vault couldn't read the PDF data from device storage. Your saved file has not been deleted.");
+        setUseBrowserViewer(true);
+        setError("The built-in reader could not read this PDF. Trying your browser PDF viewer instead.");
         }}
       >
         {numPages > 0 && !error && <Page
