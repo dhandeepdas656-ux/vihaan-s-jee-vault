@@ -412,3 +412,25 @@ footer{border-top:1px solid var(--border)}
 .physicsAnswerFeedback.wrong{background:#fff0f1;color:#a13e50}
 .physicsPracticeOptions>button:focus-visible,.physicsPracticeActions button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){.physicsPracticeOptions>button{transition:border-color .15s,background .15s}.physicsPracticeOptions>button:not(:disabled):active{transform:scale(.995)}}
+
+
+.physicsAnalysisPanel{margin:18px 0;padding:18px;border:1px solid var(--border,rgba(120,140,170,.22));border-radius:18px;background:linear-gradient(135deg,rgba(91,145,220,.10),rgba(255,255,255,.58))}
+.physicsAnalysisPanel>p{margin:6px 0 14px;color:var(--muted,#64748b);font-size:.9rem;line-height:1.5}
+.physicsAnalysisBadge{font-size:.72rem;font-weight:800;padding:5px 9px;border-radius:999px;background:rgba(59,130,246,.12);color:#2563eb}
+.physicsAnalysisGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.physicsAnalysisGrid>div{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.72);border:1px solid rgba(120,140,170,.16);min-width:0}
+.physicsAnalysisGrid b{font-size:.82rem;line-height:1.3}
+.physicsAnalysisGrid span{font-size:.73rem;color:var(--muted,#64748b)}
+.physicsAnalysisDetails{margin-top:12px;font-size:.84rem}
+.physicsAnalysisDetails summary{cursor:pointer;font-weight:700;padding:7px 0}
+.physicsAnalysisDetails .physicsAnalysisGrid{margin-top:8px}
+.physicsAnalysisPanel>small{display:block;margin-top:12px;color:var(--muted,#64748b);font-size:.72rem;line-height:1.45}
+.physicsRouteSwitch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:14px 16px;border:1px solid var(--border,rgba(120,140,170,.22));border-radius:15px;background:var(--surface,rgba(255,255,255,.72))}
+.physicsRouteSwitch>div:first-child{display:flex;flex-direction:column;gap:4px}
+.physicsRouteSwitch b{font-size:.9rem}
+.physicsRouteSwitch span{font-size:.78rem;color:var(--muted,#64748b)}
+.physicsRouteSwitch>div:last-child{display:flex;gap:7px;flex-wrap:wrap}
+.physicsRouteSwitch button{border:1px solid var(--border,rgba(120,140,170,.25));border-radius:999px;padding:8px 12px;background:transparent;font-weight:700;font-size:.78rem;color:inherit;cursor:pointer}
+.physicsRouteSwitch button.active{background:#2563eb;color:white;border-color:#2563eb}
+.physicsRouteHint{display:flex;align-items:center;gap:6px;color:var(--muted,#64748b);font-size:.8rem;padding:7px}
+@media(max-width:620px){.physicsAnalysisGrid{grid-template-columns:1fr}.physicsRouteSwitch{align-items:flex-start;flex-direction:column}.physicsRouteSwitch>div:last-child{width:100%}.physicsRouteSwitch button{flex:1}}
