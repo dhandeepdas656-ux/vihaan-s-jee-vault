@@ -5,6 +5,7 @@ import type { Subject } from "./db";
 
 type QuickAccessProps = {
   onSelectSubject: (subject: Subject) => void;
+  openNotesRequest?: number;
 };
 
 const subjects: { id: NotesSubject; label: string; hint: string; icon: typeof Atom }[] = [
