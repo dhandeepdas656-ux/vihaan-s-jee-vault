@@ -221,7 +221,7 @@ const wisdomArtFile=(category:string)=>{
  };
  return map[category]||"attention.svg";
 };
-\nfunction todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function dayNumber(){const d=new Date();return Math.floor((d.getTime()-new Date(d.getFullYear(),0,0).getTime())/86400000);}
 export default function DailyWisdom(){
  const key=todayKey(), day=(dayNumber()-1)%themes.length, theme=themes[day];
