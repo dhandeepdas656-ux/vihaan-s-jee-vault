@@ -202,11 +202,22 @@ const characterQuotes: CharacterQuote[] = [
 
 
 
-const animeArtFile=(series:string)=>{
- const s=series.toLowerCase();
- if(s.startsWith("frieren")) return "frieren.svg";
- if(s.includes("hunter")) return "hunter-hunter.svg";
- return s.replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".svg";
+const animeSceneIds=[
+ "bg-087","bg-308","bg-315","bg-328","bg-331","bg-332","bg-335","bg-338","bg-342","bg-344",
+ "bg-346","bg-349","bg-353","bg-451","bg-452","bg-453","bg-454","bg-455","bg-457","bg-458",
+ "bg-089","bg-080","bg-081","bg-082","bg-083","bg-084","bg-085","bg-086","bg-088","bg-147",
+ "bg-198","bg-202","bg-211","bg-221","bg-227","bg-229","bg-236","bg-248","bg-256","bg-003",
+ "bg-026","bg-027","bg-028","bg-029","bg-030","bg-031","bg-032","bg-033","bg-121","bg-133",
+ "bg-145","bg-170","bg-193","bg-200","bg-201","bg-205","bg-207","bg-208","bg-468","bg-113",
+ "bg-114","bg-115","bg-116","bg-117","bg-119","bg-167","bg-191","bg-247","bg-276","bg-288",
+ "bg-289","bg-449","bg-006","bg-043","bg-044","bg-045","bg-046","bg-047","bg-048","bg-123",
+ "bg-149","bg-165","bg-172","bg-182","bg-215","bg-232","bg-238","bg-245","bg-254","bg-270",
+ "bg-401","bg-465","bg-009","bg-060","bg-160","bg-187","bg-064","bg-300","bg-062"
+];
+const animeSceneUrl=(index:number,cycle:number)=>{
+ const scene=animeSceneIds[((index+cycle*17)%animeSceneIds.length+animeSceneIds.length)%animeSceneIds.length];
+ const time=["sunset","night","day"][(cycle+Math.floor(index/7))%3];
+ return `https://anibg.com/i/s/${scene}/${time}-1920.jpg`;
 };
 const wisdomArtIcon=(category:string)=>{
  const icons:Record<string,string>={"Future & Planning":"🧭","Psychology":"🧠","Money & Financial Literacy":"✦","Communication":"💬","Career & Skills":"🏔️","Technology":"⌘","Discover Neuroscience":"🧬","Decision Making":"🔀","Digital Safety":"🛡️","Learning & Habits":"📖"};
@@ -238,7 +249,6 @@ export default function DailyWisdom(){
  const reelIndex=((quoteIndex%dailyQuotes.length)+dailyQuotes.length)%dailyQuotes.length;
  const reelCycle=Math.floor(Math.abs(quoteIndex)/dailyQuotes.length);
  const quote=dailyQuotes[reelIndex];
- const artVariant=reelCycle%2;
  const inspiration=quote.character?quote.series:animeInspirations[quoteIndex%animeInspirations.length];
  const toggleQuote=()=>{const next=savedQuotes.includes(quote.line)?savedQuotes.filter(x=>x!==quote.line):[...savedQuotes,quote.line];setSavedQuotes(next);localStorage.setItem("jee-vault-anime-saved",JSON.stringify(next));};
  const moveQuote=(delta:number)=>setQuoteIndex(current=>current+delta);
@@ -252,18 +262,16 @@ export default function DailyWisdom(){
   </div>
   {view==="anime" ? <section className="animeWisdom" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.reelY=String(e.touches[0].clientY);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.reelY||0),diff=e.changedTouches[0].clientY-start;if(Math.abs(diff)>55)moveQuote(diff<0?1:-1);}}>
    <div className="animeReelProgress" aria-label="Quote progress">{dailyQuotes.map((q,i)=><button key={i} aria-label={"Go to quote "+(i+1)} className={i===reelIndex?"current":i<reelIndex?"watched":""} onClick={()=>setQuoteIndex(i)} />)}</div>
-   <div className={"animeQuoteScene scene-"+quote.mood+" series-"+quote.series.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}>
+   <div className={"animeQuoteScene scene-"+quote.mood+" series-"+quote.series.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")} style={{backgroundImage:`linear-gradient(180deg,rgba(7,15,30,.10) 0%,rgba(7,15,30,.18) 34%,rgba(7,15,30,.86) 100%),url("${animeSceneUrl(reelIndex,reelCycle)}")`,backgroundSize:"cover",backgroundPosition:"center"}}>
     <svg className="animeCharacterPortrait" viewBox="0 0 512 640" role="img" aria-label={quote.character+" portrait"}><use href={`${import.meta.env.BASE_URL}character-art/${quote.character.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}.svg#portrait${artVariant?"-alt":""}`} /></svg>
-    <div className="animePortraitShade"/>
-    <div className="animeSkyGlow"/><div className="animeMoon"/><div className="animeCloud animeCloudOne"/><div className="animeCloud animeCloudTwo"/>
-    <div className="animeHorizon"/><div className="animeHill animeHillBack"/><div className="animeHill animeHillFront"/>
+    
     <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(reelIndex+1).padStart(2,"0")} / {dailyQuotes.length}</span></div>
     <div className="animeQuoteContent"><span className="animeSceneTag">{quote.scene}</span><span className="animeInspirationTag">{quote.series}</span>{quote.character&&<span className="animeCharacterTag">✦ {quote.character}</span>}<h3>“{quote.line}”</h3><p>{quote.note}</p></div>
     <div className="animeQuoteBottom"><span>AN ORIGINAL VAULT QUOTE</span><button onClick={toggleQuote} aria-label={savedQuotes.includes(quote.line)?"Remove saved quote":"Save quote"}>{savedQuotes.includes(quote.line)?<BookmarkCheck size={19}/>:<Bookmark size={19}/>}</button></div>
     <button className="animeReelPrev" aria-label="Previous quote" onClick={()=>moveQuote(-1)} /><button className="animeReelNext" aria-label="Next quote" onClick={()=>moveQuote(1)} />
    </div>
    <div className="animeQuoteControls"><button onClick={()=>moveQuote(-1)}><ChevronLeft size={17}/> Previous</button><span>{savedQuotes.length} saved · swipe up/down</span><button onClick={()=>moveQuote(1)}>Next <ChevronRight size={17}/></button></div>
-   <p className="animeQuoteFoot">Every card features a different character. All 76 profiles appear before the reel repeats; returning characters get an alternate portrait. Original Vault-written quotes.</p>
+   <p className="animeQuoteFoot">76 character spotlights, each paired with its own cinematic 1920×1080 anime-style scene. Returning characters receive a different scene and lighting. Backgrounds: AniBG, used under its project licence. Character quotes are original Vault writing.</p>
   </section> : <>
   <div className="wisdomProgress"><i><span style={{width:(done.length*10)+"%"}}/></i></div>
   <article className="wisdomVertical" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.touchX=String(e.touches[0].clientX);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.touchX||0),diff=e.changedTouches[0].clientX-start;if(Math.abs(diff)>45)move(diff<0?1:-1);}}>
