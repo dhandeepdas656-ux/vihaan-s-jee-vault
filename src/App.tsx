@@ -97,19 +97,31 @@ export default function App() {
   }
   async function uploadFiles(list: FileList | null) {
     if (!list || !selected) return;
-    setRobotMood("celebrate");
-    const accepted = Array.from(list).filter(file =>
-      ["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-      /\.(pdf|jpe?g|png|webp)$/i.test(file.name)
-    );
-    if (accepted.length !== list.length) setMessage("Some files were skipped. Supported: PDF, JPG, PNG and WebP.");
-    for (const file of accepted) {
-      await db.files.add({
-        chapterId: selected, name: file.name, type: file.type || "application/octet-stream",
-        size: file.size, blob: file, addedAt: Date.now(), favorite: false
-      });
-    }
-    await refresh();
+    setBusy(true);
+    setMessage("");
+    let saved = 0;
+    let skipped = 0;
+    try {
+      for (const file of Array.from(list)) {
+        const isPdf = file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf";
+        const isImage = ["image/jpeg", "image/png", "image/webp"].includes(file.type) || /\\.(jpe?g|png|webp)$/i.test(file.name);
+        if (!isPdf && !isImage) { skipped++; continue; }
+        if (file.size === 0) { skipped++; continue; }
+        if (isPdf) {
+          const header = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+          if (header.length !== 5 || String.fromCharCode(...header) !== "%PDF-") { skipped++; continue; }
+        }
+        await db.files.add({ chapterId: selected, name: file.name, type: isPdf ? "application/pdf" : (file.type || "application/octet-stream"), size: file.size, blob: isPdf && file.type !== "application/pdf" ? new Blob([file], { type: "application/pdf" }) : file, addedAt: Date.now(), favorite: false });
+        saved++;
+      }
+      await refresh();
+      setMessage(saved + " file(s) saved." + (skipped ? " " + skipped + " invalid or unsupported file(s) skipped." : ""));
+      if (saved) setRobotMood("celebrate");
+    } catch (cause) {
+      console.error("File upload failed:", cause);
+      setMessage("Upload stopped after " + saved + " file(s). Device storage may be full. Existing files were not deleted.");
+      await refresh();
+    } finally { setBusy(false); }
   }
   async function deleteFile(file: StudyFile) {
     if (!file.id || !confirm(`Delete "${file.name}"?`)) return;
