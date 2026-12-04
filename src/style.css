@@ -195,3 +195,58 @@ footer button,.importBtn{position:relative;display:flex;align-items:center;gap:7
 @keyframes livePulse{50%{box-shadow:0 0 0 8px #51d6ad08}}
 @media(max-width:390px){.studyMusicPanel{padding:14px}.soundVisual{height:145px}.soundModeCard{padding:10px}.studyMusicHeading h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.studyMusicPanel *,.soundVisual *{animation:none!important}}
+
+
+/* Vault Buddy conversation panel and expressive states */
+.buddyPanel{pointer-events:auto;position:absolute;right:0;bottom:137px;width:min(330px,calc(100vw - 28px));padding:13px;border:1px solid var(--border);border-radius:18px;background:var(--panel);color:var(--text);box-shadow:0 14px 42px var(--shadow);animation:robotPop .2s ease-out}
+.buddyPanelHeader{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.buddyPanelHeader b,.buddyPanelHeader small{display:block}.buddyPanelHeader b{font:800 15px Manrope}.buddyPanelHeader small{font-size:9px;color:var(--muted);margin-top:3px}
+.buddyPanelHeader button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:9px;background:var(--panel2);color:var(--muted)}
+.buddyModes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.buddyModes button,.buddyVoiceControls button{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--muted);font-size:11px;font-weight:700}
+.buddyModes button.active,.buddyVoiceControls button.active{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.buddyReply{min-height:88px;max-height:150px;overflow:auto;padding:12px;border-radius:12px;background:var(--bg);font-size:12px;line-height:1.55}
+.buddyComposer{display:flex;gap:6px;margin-top:9px}
+.buddyComposer input{flex:1;min-width:0;border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--bg);color:var(--text);font:inherit;font-size:12px;outline-color:var(--accent)}
+.buddyComposer button{width:40px;display:grid;place-items:center;border:0;border-radius:10px;background:var(--gradient);color:white}
+.buddyComposer button:disabled{opacity:.45}
+.buddyVoiceControls{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+.buddyDisclaimer{margin:9px 1px 0;color:var(--muted);font-size:9px;line-height:1.45}
+.robotCharacter.is-speaking .robot-mouth{height:8px;width:12px;left:26px;border:2px solid #5482a3;border-radius:50%;background:#5482a3;animation:buddyTalk .22s ease-in-out infinite alternate}
+.robotCharacter.is-listening .robot-aura{background:radial-gradient(circle,#51d6ad66,transparent 70%);animation:buddyListen .9s ease-in-out infinite}
+.robotCharacter.is-listening .robot-antenna i{background:#51d6ad;box-shadow:0 0 13px #51d6ad}
+.mood-happy .robot-cheek{background:#ff8daaaa}.mood-celebrate .robot-cheek{background:#ff9d65cc}
+.mood-thinking .robot-eyes i{transform:translateY(-2px)}.mood-sad .robot-eyes i{transform:translateY(2px)}
+@keyframes buddyTalk{to{transform:scaleY(.55)}}
+@keyframes buddyListen{50%{transform:scale(1.28);opacity:.55}}
+@media(max-width:420px){.buddyPanel{right:-2px;bottom:132px;width:min(320px,calc(100vw - 20px));max-height:65vh;overflow:auto}}
+@media(prefers-reduced-motion:reduce){.buddyPanel,.robotCharacter.is-speaking .robot-mouth,.robotCharacter.is-listening .robot-aura{animation:none!important}}
+
+
+/* Vault Buddy conversation, language and expression refinements */
+.buddyHeaderActions{display:flex;align-items:center;gap:5px}
+.buddyHeaderActions button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:9px;background:var(--panel2);color:var(--muted)}
+.buddyPreferences{display:grid;gap:7px;margin:9px 0;padding:9px;border:1px solid var(--border);border-radius:12px;background:var(--panel2)}
+.buddyPreferenceRow{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:10px;color:var(--muted)}
+.buddyPreferenceRow>div{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.buddyPreferenceRow button{border:1px solid var(--border);border-radius:8px;padding:5px 7px;background:var(--panel);color:var(--muted);font-size:9px}
+.buddyPreferenceRow button.active{border-color:var(--accent);background:var(--soft);color:var(--accent)}
+.buddyProgressToggle{display:flex;align-items:center;gap:7px;margin:8px 2px;font-size:10px;color:var(--muted)}
+.buddyProgressToggle input{accent-color:var(--accent)}
+.buddyMessage{max-width:92%;margin:8px 0;padding:8px 10px;border-radius:11px;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.buddyMessage span{display:block;margin-bottom:3px;font-size:9px;font-weight:800;opacity:.7}
+.buddyMessage p{margin:0;white-space:pre-wrap}
+.buddyMessage.fromUser{margin-left:auto;background:var(--soft);border:1px solid var(--border)}
+.buddyMessage.fromBuddy{margin-right:auto;background:var(--panel2)}
+.buddyThinking{padding:7px 9px;font-size:10px;color:var(--muted);font-style:italic}
+.buddyWelcome{margin:0;color:var(--muted)}
+.buddyDisclaimer button{border:0;padding:0;background:none;color:var(--accent);font:inherit;text-decoration:underline}
+.buddyVoiceControls{grid-template-columns:repeat(3,minmax(0,1fr))}
+.buddyVoiceControls button:disabled{opacity:.4}
+.mood-surprised .robot-eyes i{height:13px;width:9px;transform:translateY(-1px)}
+.mood-surprised .robot-mouth{width:8px;height:9px;left:28px;top:32px;border:2px solid #5482a3;border-radius:50%;background:transparent}
+.mood-concerned .robot-eyes i{transform:translateY(2px) scaleY(.8)}
+.mood-concerned .robot-mouth{width:12px;height:5px;border:0;border-top:2px solid #5482a3;border-radius:50%;top:38px}
+.mood-confident .robot-eyes i{height:8px;transform:translateY(1px)}
+.mood-confident .robot-mouth{width:13px;height:6px;border:0;border-bottom:2px solid #5482a3;border-radius:0 0 12px 12px}
+@media(max-width:420px){.buddyPreferenceRow{align-items:flex-start;flex-direction:column}.buddyPreferenceRow>div{justify-content:flex-start}.buddyVoiceControls button{font-size:9px;padding:8px 4px}}

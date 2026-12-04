@@ -25,7 +25,7 @@ export default function App() {
   const [viewer, setViewer] = useState<StudyFile | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [robotMood, setRobotMood] = useState<"happy" | "thinking" | "celebrate" | "sleepy" | "sad">("happy");
+  const [robotMood, setRobotMood] = useState<"happy" | "thinking" | "celebrate" | "sleepy" | "sad" | "surprised" | "concerned" | "confident">("happy");
   const [theme, setTheme] = useState<"dark" | "light">(
     () => (localStorage.getItem("jee-vault-theme") as "dark" | "light") || "dark"
   );
@@ -278,7 +278,7 @@ export default function App() {
       </label>
     </footer>
 
-    <RobotCompanion mood={robotMood} onMoodChange={setRobotMood}/>
+    <RobotCompanion mood={robotMood} onMoodChange={setRobotMood} studyProgress={chapters.slice(0, 40).map(ch => `${ch.subject}: ${ch.name} — ${ch.status}`).join("; ")}/>
     {message && <div className="toast" role="status" onClick={() => setMessage("")}>{message}<X size={15}/></div>}
     {viewer && viewer.name.toLowerCase().endsWith(".pdf")
       ? <PDFReader file={viewer} onClose={() => setViewer(null)} />

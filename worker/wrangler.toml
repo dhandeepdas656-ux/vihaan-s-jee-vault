@@ -1,0 +1,15 @@
+name = "vihaan-jee-vault-buddy"
+main = "src/index.ts"
+compatibility_date = "2026-12-04"
+
+[vars]
+GEMINI_MODEL = "gemini-3.8-flash"
+ALLOWED_ORIGINS = "https://dhandeepdas656-ux.github.io"
+
+[[durable_objects.bindings]]
+name = "BUDDY_LIMITER"
+class_name = "BuddyRateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BuddyRateLimiter"]
