@@ -110,7 +110,7 @@ export default function MockPractice() {
   </section>;
 
   return <section className="mockPractice">
-    <div className="mockHeader"><span className="eyebrow">VAULT PRACTICE ENGINE</span><h2>Starter mock test</h2><p>9 original practice questions · 3 per subject · 27 minutes · +4/−1 marking</p><button className="secondary" onClick={() => setPracticeMode("physics")}><Atom size={16}/> Physics topic practice · 63 questions</button></div>
+    <div className="mockHeader"><span className="eyebrow">VAULT PRACTICE ENGINE</span><h2>Starter mock test</h2><p>9 original practice questions · 3 per subject · 27 minutes · +4/−1 marking</p><button className="secondary" onClick={() => setPracticeMode("physics")}><Atom size={16}/> Physics topic practice · trend-ranked question bank</button></div>
     <div className="mockExamBar"><span><Clock3 size={16}/> {formatTime(seconds)}</span><button onClick={() => setRunning(value => !value)}>{running ? "Pause" : "Start timer"}</button><span>{Object.keys(answers).length}/9 answered</span></div>
     <div className="mockQuestionPalette">{questions.map((question, i) => <button key={question.id} onClick={() => setIndex(i)} className={`${index === i ? "current" : ""} ${answers[question.id] !== undefined ? "answered" : ""} ${marked.includes(question.id) ? "marked" : ""}`} aria-label={`Question ${i + 1}`}>{i + 1}</button>)}</div>
     <article className="mockQuestionCard">
