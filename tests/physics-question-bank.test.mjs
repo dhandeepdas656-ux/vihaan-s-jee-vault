@@ -50,7 +50,7 @@ test("question records are inside the actual questions array, not trend metadata
 });
 
 test("practice prompts are not duplicated", () => {
-  const prompts = questions.map(q => q.prompt.toLowerCase().replace(/\\s+/g, " ").trim());
+  const prompts = questions.map(q => q.prompt.toLowerCase().replace(/\s+/g, " ").trim());
   assert.equal(new Set(prompts).size, prompts.length, "Duplicate prompts should be rewritten rather than counted twice");
 });
 
@@ -61,6 +61,8 @@ test("correct answer positions are balanced within each topic", () => {
     const balancedAnswer = counts.indexOf(Math.min(...counts));
     const shift = (q.answer - balancedAnswer + 4) % 4;
     assert.ok(shift >= 0 && shift < 4);
+    const rotatedOptions = q.options.slice(shift).concat(q.options.slice(0, shift));
+    assert.equal(rotatedOptions[balancedAnswer][0], q.options[q.answer][0], `Question ${q.id} must keep its original correct option`);
     counts[balancedAnswer] += 1;
     countsByTopic.set(q.topic, counts);
   }
