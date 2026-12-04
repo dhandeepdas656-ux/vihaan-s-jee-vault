@@ -193,27 +193,35 @@ footer button,.importBtn{position:relative;display:flex;align-items:center;gap:7
 @keyframes noiseWave{to{transform:scaleY(.35);opacity:.45}}
 @keyframes keyGlow{to{transform:scale(1.3);opacity:.55}}
 @keyframes livePulse{50%{box-shadow:0 0 0 8px #51d6ad08}}
-/* Mobile audio lab: use the full screen instead of a clipped centred popup. */
+/* Mobile audio lab: true edge-to-edge sheet with its own scrolling content. */
 @media(max-width:600px){
   .studyMusicBackdrop{
-    align-items:stretch;
-    justify-content:stretch;
+    position:fixed;
+    inset:0;
+    display:block;
+    width:100%;
+    height:100%;
     padding:0;
-    overflow:hidden;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    background:#080d20e8;
   }
   .studyMusicPanel{
+    position:relative;
     width:100%;
-    max-height:100dvh;
-    height:100dvh;
-    min-height:0;
+    min-height:100%;
+    max-height:none;
+    height:auto;
     margin:0;
-    border-radius:0;
+    padding:calc(16px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
     border:0;
-    padding:calc(14px + env(safe-area-inset-top, 0px)) 16px calc(14px + env(safe-area-inset-bottom, 0px));
-    overflow-y:auto;
-    overscroll-behavior:contain;
+    border-radius:0;
+    overflow:visible;
+    box-shadow:none;
+    animation:none;
   }
-  .soundVisual{height:clamp(115px,20svh,170px)}
+  .soundVisual{height:clamp(130px,22svh,180px)}
 }
 @media(max-width:390px){
   .studyMusicPanel{padding-left:14px;padding-right:14px}
