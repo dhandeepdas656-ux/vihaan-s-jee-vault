@@ -124,14 +124,14 @@ export default function DailyWisdom(){
  const lessons=useMemo(()=>lenses.map((lens,i)=>{const brain=lens.category==="Discover Neuroscience";return ({ ...lens, title:brain?"Discover Neuroscience — "+lens.angle:theme.topic+" — "+lens.angle, hook:brain?"Your brain is a living network that keeps adapting.":theme.hook, idea:brain?"A small neuroscience insight: "+neuroscienceFacts[day]+ " Brain research is complex, so treat short facts as an introduction rather than a diagnosis or a complete explanation.":theme.principle+" "+lens.angle+" is one useful way to apply this idea.", example:brain?neuroscienceFacts[day]:lens.example+" "+theme.example, action:brain?"Reflect: where might this idea connect to learning, sleep or everyday behaviour?":lens.action+" "+theme.action});}),[day]);
  const [index,setIndex]=useState(0);
  const [view,setView]=useState<"lessons"|"anime">("lessons");
- const [quoteIndex,setQuoteIndex]=useState(dayNumber()%animeQuotes.length);
+ const [quoteIndex,setQuoteIndex]=useState(0);
  const [savedQuotes,setSavedQuotes]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("jee-vault-anime-saved")||"[]");}catch{return[];}});
  const [saved,setSaved]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("jee-vault-wisdom-saved")||"[]");}catch{return[];}});
  const [done,setDone]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("jee-vault-wisdom-done-"+key)||"[]");}catch{return[];}});
  const toggle=(value:string,list:string[],setter:(v:string[])=>void,storage:string)=>{const next=list.includes(value)?list.filter(x=>x!==value):[...list,value];setter(next);localStorage.setItem(storage,JSON.stringify(next));};
- const quote=animeQuotes[quoteIndex];
+ const animeInspirations=["One Piece · adventure","Naruto · perseverance","Demon Slayer · family and courage","Jujutsu Kaisen · responsibility","Haikyuu!! · teamwork","My Hero Academia · growth","Attack on Titan · freedom and choices","Dragon Ball · steady improvement","Fullmetal Alchemist · consequences","Death Note · ethics and choices","Spy x Family · trust","Frieren · time and memory","Hunter × Hunter · curiosity","Bleach · identity","Slam Dunk · practice","Your Name · connection","A Silent Voice · empathy","Mob Psycho 100 · self-control","Vinland Saga · peace","Dr. Stone · curiosity"];\n const dailyQuotes=useMemo(()=>Array.from({length:20},(_,i)=>animeQuotes[(dayNumber()*7+i*3)%animeQuotes.length]),[key]);\n const quote=dailyQuotes[quoteIndex%dailyQuotes.length];\n const inspiration=animeInspirations[quoteIndex%animeInspirations.length];
  const toggleQuote=()=>{const next=savedQuotes.includes(quote.line)?savedQuotes.filter(x=>x!==quote.line):[...savedQuotes,quote.line];setSavedQuotes(next);localStorage.setItem("jee-vault-anime-saved",JSON.stringify(next));};
- const moveQuote=(delta:number)=>setQuoteIndex(current=>(current+delta+animeQuotes.length)%animeQuotes.length);
+ const moveQuote=(delta:number)=>setQuoteIndex(current=>(current+delta+dailyQuotes.length)%dailyQuotes.length);
  const lesson=lessons[index];
  const move=(delta:number)=>setIndex(current=>Math.max(0,Math.min(lessons.length-1,current+delta)));
  return <section className="content wisdomPage">
@@ -144,12 +144,12 @@ export default function DailyWisdom(){
    <div className={"animeQuoteScene scene-"+quote.mood}>
     <div className="animeSkyGlow"/><div className="animeMoon"/><div className="animeCloud animeCloudOne"/><div className="animeCloud animeCloudTwo"/>
     <div className="animeHorizon"/><div className="animeHill animeHillBack"/><div className="animeHill animeHillFront"/>
-    <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(quoteIndex+1).padStart(2,"0")} / 30</span></div>
-    <div className="animeQuoteContent"><span className="animeSceneTag">{quote.scene}</span><h3>“{quote.line}”</h3><p>{quote.note}</p></div>
+    <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(quoteIndex+1).padStart(2,"0")} / 20</span></div>
+    <div className="animeQuoteContent"><span className="animeSceneTag">{quote.scene}</span><span className="animeInspirationTag">{inspiration}</span><h3>“{quote.line}”</h3><p>{quote.note}</p></div>
     <div className="animeQuoteBottom"><span>AN ORIGINAL VAULT QUOTE</span><button onClick={toggleQuote} aria-label={savedQuotes.includes(quote.line)?"Remove saved quote":"Save quote"}>{savedQuotes.includes(quote.line)?<BookmarkCheck size={19}/>:<Bookmark size={19}/>}</button></div>
    </div>
    <div className="animeQuoteControls"><button onClick={()=>moveQuote(-1)}><ChevronLeft size={17}/> Previous</button><span>{savedQuotes.length} saved</span><button onClick={()=>moveQuote(1)}>Next quote <ChevronRight size={17}/></button></div>
-   <p className="animeQuoteFoot">30 original anime-inspired thoughts. No copied anime dialogue or characters. New scene every day; save the lines you want to revisit.</p>
+   <p className="animeQuoteFoot">20 short original anime-inspired quote cards each day, drawing on themes across popular series. No copied dialogue or character artwork. Save the lines you want to revisit.</p>
   </section> : <>
   <div className="wisdomProgress"><i><span style={{width:(done.length*10)+"%"}}/></i></div>
   <article className="wisdomVertical" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.touchX=String(e.touches[0].clientX);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.touchX||0),diff=e.changedTouches[0].clientX-start;if(Math.abs(diff)>45)move(diff<0?1:-1);}}>
