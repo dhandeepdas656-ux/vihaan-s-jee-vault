@@ -3,7 +3,7 @@ import JSZip from "jszip";
 import {
   Atom, BookOpen, Bookmark, Check, ChevronLeft, FileText, FlaskConical,
   FolderPlus, Heart, Image as ImageIcon, Import, Library, Moon, Plus, BookMarked,
-  Search, Sun, Trash2, Upload, X, Calculator, MoreHorizontal, Sparkles
+  Search, Sun, Trash2, Upload, X, Calculator, MoreHorizontal
 } from "lucide-react";
 import { db, type Chapter, type ChapterStatus, type StudyFile, type Subject } from "./db";
 import PDFReader from "./PDFReader";
@@ -198,7 +198,7 @@ export default function App() {
   return <main className="app">
     <header className="topbar">
       <div className="brand">
-        <QuickAccess onSelectSubject={(nextSubject) => { setSubject(nextSubject); setTab("library"); setSelected(null); setQuery(""); }} onOpenShortNotes={() => { setTab("shortnotes"); setSelected(null); setQuery(""); }} />
+        <QuickAccess onSelectSubject={(nextSubject) => { setSubject(nextSubject); setTab("library"); setSelected(null); setQuery(""); }} onOpenShortNotes={() => { setTab("shortnotes"); setSelected(null); setQuery(""); }} onOpenWisdom={() => { setTab("wisdom"); setSelected(null); setQuery(""); }} />
         <div><b>Vihaan's JEE Vault</b><small>YOUR PERSONAL REVISION LIBRARY</small></div>
       </div>
       <div className="topbarActions"><StudyMusic/><button className="iconBtn" aria-label="Switch theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
@@ -230,7 +230,6 @@ export default function App() {
       <button className={tab === "shortnotes" ? "active" : ""} type="button" onClick={() => { setTab("shortnotes"); setSelected(null); setQuery(""); }}><BookMarked size={16}/> Short Notes</button>
       <button className={tab === "pyq" ? "active" : ""} onClick={() => { setTab("pyq"); setSelected(null); }}><BookOpen size={16}/> PYQ Vault</button>
       <button className={tab === "mock" ? "active" : ""} onClick={() => { setTab("mock"); setSelected(null); setQuery(""); }}><Check size={16}/> Mock Test</button>
-      <button className={tab === "wisdom" ? "active" : ""} onClick={() => { setTab("wisdom"); setSelected(null); setQuery(""); }}><Sparkles size={16}/> Daily Wisdom</button>
     </nav>
 
     {tab === "wisdom" ? <DailyWisdom/> : tab === "pyq" ? <PYQVault query={query}/> : tab === "mock" ? <MockPractice/> : tab === "shortnotes" ? <ShortNotesPage/> : selected && activeChapter ? <section className="content">
