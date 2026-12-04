@@ -23,6 +23,8 @@ An Android-first, installable Progressive Web App (PWA) for organising JEE study
 - 10 short lessons per calendar day, across future planning, psychology, money literacy, communication, careers, technology, science/general knowledge, decision-making, digital safety and learning habits.
 - 30-day preloaded rotation: 30 daily themes combined with 10 learning lenses (300 daily lesson cards total). The rotation advances automatically from the device date; no daily command or network connection is required.
 - Save lessons and mark them learned; this progress is stored locally in the browser.
+
+- Includes a dedicated **Discover Neuroscience** lesson each day, rotating through 30 introductory brain-and-nervous-system facts (neurons, memory, attention, sleep, neuroplasticity and more). These are educational introductions, not medical or diagnostic advice.
 - The preloaded lesson set repeats after 30 days. It does not fetch or generate new live content each day.
 
 ## Run locally
