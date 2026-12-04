@@ -235,10 +235,10 @@ export default function DailyWisdom(){
  const toggle=(value:string,list:string[],setter:(v:string[])=>void,storage:string)=>{const next=list.includes(value)?list.filter(x=>x!==value):[...list,value];setter(next);localStorage.setItem(storage,JSON.stringify(next));};
  const animeInspirations=["One Piece · adventure","Naruto · perseverance","Demon Slayer · family and courage","Jujutsu Kaisen · responsibility","Haikyuu!! · teamwork","My Hero Academia · growth","Attack on Titan · freedom and choices","Dragon Ball · steady improvement","Fullmetal Alchemist · consequences","Death Note · ethics and choices","Spy x Family · trust","Frieren · time and memory","Hunter × Hunter · curiosity","Bleach · identity","Slam Dunk · practice","Your Name · connection","A Silent Voice · empathy","Mob Psycho 100 · self-control","Vinland Saga · peace","Dr. Stone · curiosity"];
  const dailyQuotes=useMemo(()=>{const shift=dayNumber();const total=characterQuotes.length;return Array.from({length:total},(_,i)=>characterQuotes[(shift*7+i)%total]);},[key]);
- const quote=dailyQuotes[quoteIndex%dailyQuotes.length];
+ const reelIndex=((quoteIndex%dailyQuotes.length)+dailyQuotes.length)%dailyQuotes.length;\n const reelCycle=Math.floor(Math.abs(quoteIndex)/dailyQuotes.length);\n const quote=dailyQuotes[reelIndex];\n const artVariant=reelCycle%2;
  const inspiration=quote.character?quote.series:animeInspirations[quoteIndex%animeInspirations.length];
  const toggleQuote=()=>{const next=savedQuotes.includes(quote.line)?savedQuotes.filter(x=>x!==quote.line):[...savedQuotes,quote.line];setSavedQuotes(next);localStorage.setItem("jee-vault-anime-saved",JSON.stringify(next));};
- const moveQuote=(delta:number)=>setQuoteIndex(current=>(current+delta+dailyQuotes.length)%dailyQuotes.length);
+ const moveQuote=(delta:number)=>setQuoteIndex(current=>current+delta);
  const lesson=lessons[index];
  const move=(delta:number)=>setIndex(current=>Math.max(0,Math.min(lessons.length-1,current+delta)));
  return <section className="content wisdomPage">
@@ -248,17 +248,17 @@ export default function DailyWisdom(){
    <button role="tab" aria-selected={view==="anime"} className={view==="anime"?"active":""} onClick={()=>setView("anime")}>✦ Anime Wisdom</button>
   </div>
   {view==="anime" ? <section className="animeWisdom" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.reelY=String(e.touches[0].clientY);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.reelY||0),diff=e.changedTouches[0].clientY-start;if(Math.abs(diff)>55)moveQuote(diff<0?1:-1);}}>
-   <div className="animeReelProgress" aria-label="Quote progress">{dailyQuotes.map((q,i)=><button key={i} aria-label={"Go to quote "+(i+1)} className={i===quoteIndex?"current":i<quoteIndex?"watched":""} onClick={()=>setQuoteIndex(i)} />)}</div>
-   <div className={"animeQuoteScene scene-"+quote.mood+" series-"+quote.series.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")} style={{backgroundImage:`linear-gradient(180deg,rgba(9,23,49,.04) 0%,rgba(9,23,49,.08) 35%,rgba(8,19,39,.82) 100%),url("${import.meta.env.BASE_URL}${quote.character?`anime-art/${animeArtFile(quote.series)}`:"anime-scenes.webp"}")`,backgroundSize:"cover,cover",backgroundPosition:"center,center",backgroundRepeat:"no-repeat,no-repeat"}}>
+   <div className="animeReelProgress" aria-label="Quote progress">{dailyQuotes.map((q,i)=><button key={i} aria-label={"Go to quote "+(i+1)} className={i===reelIndex?"current":i<reelIndex?"watched":""} onClick={()=>setQuoteIndex(i)} />)}</div>
+   <div className={"animeQuoteScene scene-"+quote.mood+" series-"+quote.series.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}>\n    <svg className="animeCharacterPortrait" viewBox="0 0 512 640" role="img" aria-label={quote.character+" portrait"}><use href={`${import.meta.env.BASE_URL}character-art/${quote.character.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}.svg#portrait${artVariant?"-alt":""}`} /></svg>\n    <div className="animePortraitShade"/>
     <div className="animeSkyGlow"/><div className="animeMoon"/><div className="animeCloud animeCloudOne"/><div className="animeCloud animeCloudTwo"/>
     <div className="animeHorizon"/><div className="animeHill animeHillBack"/><div className="animeHill animeHillFront"/>
-    <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(quoteIndex+1).padStart(2,"0")} / {dailyQuotes.length}</span></div>
+    <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(reelIndex+1).padStart(2,"0")} / {dailyQuotes.length}</span></div>
     <div className="animeQuoteContent"><span className="animeSceneTag">{quote.scene}</span><span className="animeInspirationTag">{quote.series}</span>{quote.character&&<span className="animeCharacterTag">✦ {quote.character}</span>}<h3>“{quote.line}”</h3><p>{quote.note}</p></div>
     <div className="animeQuoteBottom"><span>AN ORIGINAL VAULT QUOTE</span><button onClick={toggleQuote} aria-label={savedQuotes.includes(quote.line)?"Remove saved quote":"Save quote"}>{savedQuotes.includes(quote.line)?<BookmarkCheck size={19}/>:<Bookmark size={19}/>}</button></div>
     <button className="animeReelPrev" aria-label="Previous quote" onClick={()=>moveQuote(-1)} /><button className="animeReelNext" aria-label="Next quote" onClick={()=>moveQuote(1)} />
    </div>
    <div className="animeQuoteControls"><button onClick={()=>moveQuote(-1)}><ChevronLeft size={17}/> Previous</button><span>{savedQuotes.length} saved · swipe up/down</span><button onClick={()=>moveQuote(1)}>Next <ChevronRight size={17}/></button></div>
-   <p className="animeQuoteFoot">Every card features a different anime character. The full character collection rotates before anyone appears again; original Vault-written quotes.</p>
+   <p className="animeQuoteFoot">Every card features a different character. All 76 profiles appear before the reel repeats; returning characters get an alternate portrait. Original Vault-written quotes.</p>
   </section> : <>
   <div className="wisdomProgress"><i><span style={{width:(done.length*10)+"%"}}/></i></div>
   <article className="wisdomVertical" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.touchX=String(e.touches[0].clientX);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.touchX||0),diff=e.changedTouches[0].clientX-start;if(Math.abs(diff)>45)move(diff<0?1:-1);}}>
