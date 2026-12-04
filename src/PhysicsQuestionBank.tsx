@@ -89,53 +89,112 @@ const questions: Item[] = [
 
 export default function PhysicsQuestionBank() {
   const [chapter, setChapter] = useState("All chapters");
+  const [topic, setTopic] = useState("All topics");
   const [level, setLevel] = useState("All levels");
   const [query, setQuery] = useState("");
   const [showSolutions, setShowSolutions] = useState<Record<number, boolean>>({});
-  const [done, setDone] = useState<number[]>([]);
+  const [answers, setAnswers] = useState<Record<number, number>>(() => {
+    try { return JSON.parse(localStorage.getItem("jee-vault-physics-answers-v2") || "{}") as Record<number, number>; } catch { return {}; }
+  });
+  const [done, setDone] = useState<number[]>(() => {
+    try { return JSON.parse(localStorage.getItem("jee-vault-physics-solved-v2") || "[]") as number[]; } catch { return []; }
+  });
   const [importantOnly, setImportantOnly] = useState(false);
   const [showTopics, setShowTopics] = useState(true);
 
+  const availableTopics = useMemo(() => topicMap
+    .filter(item => chapter === "All chapters" || item.chapter === chapter)
+    .flatMap(item => item.topics), [chapter]);
+
   const visible = useMemo(() => questions.filter(q =>
     (chapter === "All chapters" || q.chapter === chapter) &&
+    (topic === "All topics" || q.topic === topic) &&
     (level === "All levels" || q.level === level) &&
     (!importantOnly || q.priority === "High") &&
     (query.trim() === "" || `${q.chapter} ${q.topic} ${q.prompt}`.toLowerCase().includes(query.toLowerCase()))
-  ), [chapter, level, query, importantOnly]);
+  ), [chapter, topic, level, query, importantOnly]);
 
-  const completed = done.length;
+  const attempted = Object.keys(answers).length;
+  const correct = questions.filter(q => answers[q.id] === q.answer).length;
+  const completedTopics = topicMap.flatMap(group => group.topics)
+    .filter(name => questions.some(q => q.topic === name && done.includes(q.id))).length;
+  const totalTopics = topicMap.reduce((sum, group) => sum + group.topics.length, 0);
+
+  function chooseAnswer(id: number, option: number) {
+    setAnswers(previous => {
+      const next = { ...previous, [id]: option };
+      try { localStorage.setItem("jee-vault-physics-answers-v2", JSON.stringify(next)); } catch { /* storage may be unavailable */ }
+      return next;
+    });
+  }
+
+  function toggleDone(id: number) {
+    setDone(previous => {
+      const next = previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id];
+      try { localStorage.setItem("jee-vault-physics-solved-v2", JSON.stringify(next)); } catch { /* storage may be unavailable */ }
+      return next;
+    });
+  }
+
+  function resetProgress() {
+    setAnswers({});
+    setDone([]);
+    setShowSolutions({});
+    try {
+      localStorage.removeItem("jee-vault-physics-answers-v2");
+      localStorage.removeItem("jee-vault-physics-solved-v2");
+    } catch { /* storage may be unavailable */ }
+  }
+
   return <section className="physicsBank">
     <header className="physicsBankHero">
       <span className="eyebrow">PHYSICS ONLY · JEE MAIN FOCUS</span>
       <h2>Topic-wise question practice</h2>
-      <p>Practice mapped to recurring 2024–2026 JEE Main topic patterns. Questions below are original practice questions—not copied PYQs.</p>
-      <div className="physicsBankStats"><div><b>{topicMap.length}</b><span>Chapters mapped</span></div><div><b>{questions.length}</b><span>Practice questions</span></div><div><b>{completed}/{questions.length}</b><span>Marked solved</span></div></div>
+      <p>Original practice questions mapped to the chapter/topic plan. These are not copied PYQs or guaranteed predictions.</p>
+      <div className="physicsBankStats">
+        <div><b>{topicMap.length}</b><span>Chapters mapped</span></div>
+        <div><b>{questions.length}</b><span>Questions available</span></div>
+        <div><b>{correct}/{attempted}</b><span>Correct / attempted</span></div>
+      </div>
+      <div className="physicsBankProgress"><div><span>Topics with at least one marked-solved question</span><b>{completedTopics}/{totalTopics}</b></div><i><span style={{width:`${completedTopics/totalTopics*100}%`}}/></i></div>
     </header>
 
-    <div className="physicsBankNotice"><Star size={16}/><span><b>Priority guide:</b> High = recurring/high-focus topic in recent analyses; Medium = useful syllabus coverage. Priority is a study guide, not a prediction.</span></div>
+    <div className="physicsBankNotice"><Star size={16}/><span><b>Priority guide:</b> High and Medium are revision priorities, not predictions. A topic is not considered mastered just because one question is solved.</span></div>
 
     <div className="physicsBankToolbar">
       <label>Search topics or questions<input value={query} onChange={e => setQuery(e.target.value)} placeholder="e.g. Gauss law, lens, SHM"/></label>
-      <label>Chapter<select value={chapter} onChange={e => setChapter(e.target.value)}><option>All chapters</option>{topicMap.map(x => <option key={x.chapter}>{x.chapter}</option>)}</select></label>
+      <label>Chapter<select value={chapter} onChange={e => {setChapter(e.target.value);setTopic("All topics");}}><option>All chapters</option>{topicMap.map(x => <option key={x.chapter}>{x.chapter}</option>)}</select></label>
+      <label>Topic<select value={topic} onChange={e => setTopic(e.target.value)}><option>All topics</option>{availableTopics.map(name => <option key={name}>{name}</option>)}</select></label>
       <label>Difficulty<select value={level} onChange={e => setLevel(e.target.value)}>{["All levels","Easy","Moderate","Advanced"].map(x => <option key={x}>{x}</option>)}</select></label>
-      <button className={importantOnly ? "active" : ""} onClick={() => setImportantOnly(v => !v)}><Star size={15}/>{importantOnly ? "Showing high priority" : "High priority only"}</button>
+      <button className={importantOnly ? "active" : ""} onClick={() => setImportantOnly(v => !v)}><Star size={15}/>{importantOnly ? "High priority only" : "Filter high priority"}</button>
     </div>
 
-    <div className="physicsTopicHead"><div><span className="eyebrow">RECENT PAPER TOPIC MAP</span><h3>What to cover in each chapter</h3></div><button onClick={() => setShowTopics(v => !v)}>{showTopics ? <ChevronUp size={17}/> : <ChevronDown size={17}/>} {showTopics ? "Hide" : "Show"}</button></div>
-    {showTopics && <div className="physicsTopicGrid">{topicMap.filter(x => chapter === "All chapters" || chapter === x.chapter).map(x => <article key={x.chapter}><div><b>{x.chapter}</b><span className={x.priority.toLowerCase()}>{x.priority} focus</span></div><ul>{x.topics.map(t => <li key={t}>{t}</li>)}</ul></article>)}</div>}
+    <div className="physicsTopicHead"><div><span className="eyebrow">CHAPTER ROADMAP</span><h3>Topics to cover</h3></div><button onClick={() => setShowTopics(v => !v)}>{showTopics ? <ChevronUp size={17}/> : <ChevronDown size={17}/>} {showTopics ? "Hide" : "Show"}</button></div>
+    {showTopics && <div className="physicsTopicGrid">{topicMap.filter(x => chapter === "All chapters" || x.chapter === chapter).map(group => <article key={group.chapter}><div><b>{group.chapter}</b><span className={group.priority.toLowerCase()}>{group.priority} focus</span></div><ul>{group.topics.map(name => {
+      const topicQuestions = questions.filter(q => q.topic === name);
+      const solvedCount = topicQuestions.filter(q => done.includes(q.id)).length;
+      return <li key={name}><span>{name}</span><small>{solvedCount}/{topicQuestions.length} marked solved</small></li>;
+    })}</ul></article>)}</div>}
 
-    <div className="physicsTopicHead"><div><span className="eyebrow">SOLVE & REVIEW</span><h3>{visible.length} practice questions</h3></div><button onClick={() => { setShowSolutions({}); setDone([]); }}><RotateCcw size={15}/> Reset progress</button></div>
-    {visible.length === 0 ? <p className="mockMuted">No questions match these filters yet. Try another chapter or difficulty.</p> : visible.map(q => <article className="physicsPracticeQuestion" key={q.id}>
-      <div className="physicsPracticeMeta"><span>Q{q.id} · {q.chapter}</span><div><span className={q.priority.toLowerCase()}>{q.priority} priority</span><span>{q.level}</span></div></div>
-      <small className="physicsTopicTag">{q.topic}</small>
-      <h4>{q.prompt}</h4>
-      <div className="physicsPracticeOptions">{q.options.map((option, oi) => <div key={option}><b>{String.fromCharCode(65 + oi)}</b><span>{option}</span></div>)}</div>
-      <div className="physicsPracticeActions">
-        <button onClick={() => setShowSolutions(s => ({...s,[q.id]:!s[q.id]}))}>{showSolutions[q.id] ? "Hide solution" : "Show solution"}</button>
-        <button className={done.includes(q.id) ? "solved" : ""} onClick={() => setDone(d => d.includes(q.id) ? d.filter(x => x !== q.id) : [...d,q.id])}>{done.includes(q.id) ? <CheckCircle2 size={15}/> : <BookOpenCheck size={15}/>} {done.includes(q.id) ? "Solved" : "Mark solved"}</button>
-      </div>
-      {showSolutions[q.id] && <div className="physicsPracticeSolution"><b>Correct answer: {String.fromCharCode(65 + q.answer)}. {q.options[q.answer]}</b><p>{q.solution}</p><small><b>Exam tip:</b> {q.tip}</small></div>}
-    </article>)}
-    <p className="physicsBankFoot">This is a curated starter bank covering the current Physics chapter map. Use official shift-wise PYQs alongside it; a topic appearing in past papers does not guarantee it will appear again.</p>
+    <div className="physicsTopicHead"><div><span className="eyebrow">ACTIVE PRACTICE</span><h3>{visible.length} questions</h3></div><button onClick={resetProgress}><RotateCcw size={15}/> Reset progress</button></div>
+    {visible.length === 0 ? <p className="mockMuted">No questions match these filters yet. Try another topic or difficulty.</p> : visible.map(q => {
+      const chosen = answers[q.id];
+      const answered = chosen !== undefined;
+      const isCorrect = chosen === q.answer;
+      return <article className="physicsPracticeQuestion" key={q.id}>
+        <div className="physicsPracticeMeta"><span>Q{q.id} · {q.chapter}</span><div><span className={q.priority.toLowerCase()}>{q.priority} priority</span><span>{q.level}</span></div></div>
+        <small className="physicsTopicTag">{q.topic}</small>
+        <h4>{q.prompt}</h4>
+        <div className="physicsPracticeOptions">{q.options.map((option, oi) => <button type="button" key={option} className={answered && oi === q.answer ? "correct" : answered && oi === chosen ? "incorrect" : ""} disabled={answered} onClick={() => chooseAnswer(q.id, oi)}><b>{String.fromCharCode(65 + oi)}</b><span>{option}</span></button>)}</div>
+        {answered && <div className={`physicsAnswerFeedback ${isCorrect ? "right" : "wrong"}`}>{isCorrect ? "Correct answer." : `Not quite. Correct answer: ${String.fromCharCode(65 + q.answer)}.`} {isCorrect ? "Now review why the method works." : "Read the worked solution and retry this idea later."}</div>}
+        <div className="physicsPracticeActions">
+          <button onClick={() => setShowSolutions(s => ({...s,[q.id]:!s[q.id]}))}>{showSolutions[q.id] ? "Hide solution" : "Show worked solution"}</button>
+          <button className={done.includes(q.id) ? "solved" : ""} onClick={() => toggleDone(q.id)}>{done.includes(q.id) ? <CheckCircle2 size={15}/> : <BookOpenCheck size={15}/>} {done.includes(q.id) ? "Marked solved" : "Mark solved"}</button>
+          {answered && <button onClick={() => setAnswers(previous => {const next={...previous};delete next[q.id];try{localStorage.setItem("jee-vault-physics-answers-v2",JSON.stringify(next));}catch{}return next;})}>Try again</button>}
+        </div>
+        {showSolutions[q.id] && <div className="physicsPracticeSolution"><b>Correct answer: {String.fromCharCode(65 + q.answer)}. {q.options[q.answer]}</b><p>{q.solution}</p><small><b>Exam tip:</b> {q.tip}</small></div>}
+      </article>;
+    })}
+    <p className="physicsBankFoot">Coverage is shown honestly: topic progress means you marked at least one available question solved; it does not certify mastery. Complete the question set and then practise official shift-wise PYQs and timed mixed sets.</p>
   </section>;
 }
