@@ -18,6 +18,9 @@ export default function PDFReader({ file, onClose }: Props) {
   const [bookmarks, setBookmarks] = useState<PageBookmark[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [useBrowserViewer, setUseBrowserViewer] = useState(false);
+  const browserPdfUrl = useMemo(() => URL.createObjectURL(new Blob([file.blob], { type: "application/pdf" })), [file.blob]);
+  useEffect(() => () => URL.revokeObjectURL(browserPdfUrl), [browserPdfUrl]);
 
   // Read the saved Blob directly into memory. This avoids mobile WebView/Chrome
   // failures when PDF.js is given a temporary blob: URL from IndexedDB.
