@@ -641,6 +641,15 @@ const questions: Item[] = [
   { id: 528, chapter: "Properties of Solids and Fluids", topic: "Elasticity and stress-strain", priority: "High", level: "Moderate", prompt: "A material has Young's modulus 2.0×10¹¹ Pa. If it is subjected to a tensile stress of 6.0×10⁷ Pa within the elastic limit, the longitudinal strain is:", options: ["3.0×10⁻⁴", "3.0×10⁻³", "1.2×10⁴", "1.2×10⁻⁴"], answer: 0, solution: "Young's modulus Y = stress/strain. Therefore strain = stress/Y = (6.0×10⁷)/(2.0×10¹¹) = 3.0×10⁻⁴.", tip: "Strain is dimensionless; check the powers of ten when dividing stress by Young's modulus." },
 ];
 
+// Rotate option order deterministically so correct answers are not concentrated
+// in one option position. Saved answers from v2 are migrated below.
+questions.forEach(question => {
+  const shift = (question.id - 1) % 4;
+  if (shift === 0) return;
+  question.options = [...question.options.slice(shift), ...question.options.slice(0, shift)];
+  question.answer = (question.answer - shift + 4) % 4;
+});
+
 const quickPriorityChapters = new Set([
   "Ray Optics", "Current Electricity", "Rotational Motion", "Units and Measurements",
   "Properties of Solids and Fluids", "Kinematics", "Moving Charges and Magnetism",
@@ -700,7 +709,18 @@ export default function PhysicsQuestionBank() {
   const [query, setQuery] = useState("");
   const [showSolutions, setShowSolutions] = useState<Record<number, boolean>>({});
   const [answers, setAnswers] = useState<Record<number, number>>(() => {
-    try { return JSON.parse(localStorage.getItem("jee-vault-physics-answers-v2") || "{}") as Record<number, number>; } catch { return {}; }
+    try {
+      const current = localStorage.getItem("jee-vault-physics-answers-v3");
+      if (current) return JSON.parse(current) as Record<number, number>;
+      const legacy = JSON.parse(localStorage.getItem("jee-vault-physics-answers-v3") || "{}") as Record<number, number>;
+      const migrated: Record<number, number> = {};
+      for (const [id, oldOption] of Object.entries(legacy)) {
+        const shift = (Number(id) - 1) % 4;
+        migrated[Number(id)] = (oldOption - shift + 4) % 4;
+      }
+      localStorage.setItem("jee-vault-physics-answers-v3", JSON.stringify(migrated));
+      return migrated;
+    } catch { return {}; }
   });
   const [done, setDone] = useState<number[]>(() => {
     try { return JSON.parse(localStorage.getItem("jee-vault-physics-solved-v2") || "[]") as number[]; } catch { return []; }
@@ -743,7 +763,7 @@ export default function PhysicsQuestionBank() {
   function chooseAnswer(id: number, option: number) {
     setAnswers(previous => {
       const next = { ...previous, [id]: option };
-      try { localStorage.setItem("jee-vault-physics-answers-v2", JSON.stringify(next)); } catch { /* storage may be unavailable */ }
+      try { localStorage.setItem("jee-vault-physics-answers-v3", JSON.stringify(next)); } catch { /* storage may be unavailable */ }
       return next;
     });
   }
@@ -761,7 +781,7 @@ export default function PhysicsQuestionBank() {
     setDone([]);
     setShowSolutions({});
     try {
-      localStorage.removeItem("jee-vault-physics-answers-v2");
+      localStorage.removeItem("jee-vault-physics-answers-v3");
       localStorage.removeItem("jee-vault-physics-solved-v2");
     } catch { /* storage may be unavailable */ }
   }
@@ -827,7 +847,7 @@ export default function PhysicsQuestionBank() {
         <div className="physicsPracticeActions">
           <button onClick={() => setShowSolutions(s => ({...s,[q.id]:!s[q.id]}))}>{showSolutions[q.id] ? "Hide solution" : "Show worked solution"}</button>
           <button className={done.includes(q.id) ? "solved" : ""} onClick={() => toggleDone(q.id)}>{done.includes(q.id) ? <CheckCircle2 size={15}/> : <BookOpenCheck size={15}/>} {done.includes(q.id) ? "Marked solved" : "Mark solved"}</button>
-          {answered && <button onClick={() => setAnswers(previous => {const next={...previous};delete next[q.id];try{localStorage.setItem("jee-vault-physics-answers-v2",JSON.stringify(next));}catch{}return next;})}>Try again</button>}
+          {answered && <button onClick={() => setAnswers(previous => {const next={...previous};delete next[q.id];try{localStorage.setItem("jee-vault-physics-answers-v3",JSON.stringify(next));}catch{}return next;})}>Try again</button>}
         </div>
         {showSolutions[q.id] && <div className="physicsPracticeSolution"><b>Correct answer: {String.fromCharCode(65 + q.answer)}. {q.options[q.answer]}</b><p>{q.solution}</p><small><b>Exam tip:</b> {q.tip}</small></div>}
       </article>;
