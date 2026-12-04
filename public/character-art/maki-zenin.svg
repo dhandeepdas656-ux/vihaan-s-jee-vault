@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 640" role="img" aria-label="Maki Zenin original stylized anime-inspired portrait"><title>Maki Zenin — original Vault portrait</title><defs><symbol id="portrait" viewBox="0 0 512 640"><g transform="rotate(-4 256 320)">
+ <rect width="512" height="640" rx="38" fill="#40345b"/>
+ <circle cx="120" cy="145" r="130" fill="#9d8ad0" opacity=".22"/>
+ <circle cx="405" cy="340" r="170" fill="#f4cbb5" opacity=".12"/>
+ <path d="M55 640 Q70 440 256 390 Q442 440 457 640Z" fill="#9d8ad0"/>
+ <path d="M204 372 L222 330 L290 330 L308 372 L256 445Z" fill="#e1a58d"/>
+ <ellipse cx="256" cy="238" rx="105" ry="130" fill="#e1a58d"/>
+ <path d="M152 225 Q130 100 256 78 Q380 92 361 230 L348 260 Q321 205 304 193 Q256 228 202 193 Q181 222 163 265Z" fill="#29243d"/>
+ <path d="M156 235 Q141 95 256 82 Q366 88 356 235 L321 190 Q266 155 214 190 L180 235Z" fill="#29243d"/>
+ <path d="M194 245 Q214 231 236 244 M276 244 Q298 231 318 245" stroke="#29243d" stroke-width="9" stroke-linecap="round" fill="none"/>
+ <ellipse cx="213" cy="260" rx="15" ry="8" fill="#fff"/><ellipse cx="299" cy="260" rx="15" ry="8" fill="#fff"/>
+ <ellipse cx="215" cy="261" rx="6" ry="8" fill="#26354b"/><ellipse cx="297" cy="261" rx="6" ry="8" fill="#26354b"/>
+ <path d="M256 268 L248 298 L260 301" stroke="#b97d69" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M236 326 Q256 339 276 326" stroke="#9d5f59" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M144 235 Q126 290 166 312 M368 235 Q386 290 346 312" stroke="#e1a58d" stroke-width="17" fill="none"/>
+ <path d="M176 205 Q256 180 336 205" stroke="#f4cbb5" stroke-width="4" fill="none"/>
+ <path d="M206 400 L256 450 L306 400 L351 640 L161 640Z" fill="#f4cbb5" opacity=".22"/>
+ <path d="M211 405 L256 454 L301 405" stroke="#9d8ad0" stroke-width="12" fill="none"/>
+ <circle cx="401" cy="105" r="8" fill="#f4cbb5" opacity=".8"/><circle cx="111" cy="380" r="6" fill="#f4cbb5" opacity=".7"/>
+ </g></symbol><symbol id="portrait-alt" viewBox="0 0 512 640"><g transform="rotate(7 270 320)">
+ <rect width="512" height="640" rx="38" fill="#40345b"/>
+ <circle cx="380" cy="165" r="130" fill="#9d8ad0" opacity=".22"/>
+ <circle cx="105" cy="340" r="170" fill="#f4cbb5" opacity=".12"/>
+ <path d="M55 640 Q70 440 270 390 Q442 440 457 640Z" fill="#9d8ad0"/>
+ <path d="M218 372 L236 330 L304 330 L322 372 L270 445Z" fill="#e1a58d"/>
+ <ellipse cx="270" cy="238" rx="105" ry="130" fill="#e1a58d"/>
+ <path d="M166 225 Q144 100 270 78 Q394 92 375 230 L362 260 Q335 205 318 193 Q270 228 216 193 Q195 222 177 265Z" fill="#29243d"/>
+ <path d="M170 235 Q155 95 270 82 Q380 88 370 235 L335 190 Q280 155 228 190 L194 235Z" fill="#29243d"/>
+ <path d="M208 245 Q228 231 250 244 M290 244 Q312 231 332 245" stroke="#29243d" stroke-width="9" stroke-linecap="round" fill="none"/>
+ <ellipse cx="227" cy="260" rx="15" ry="8" fill="#fff"/><ellipse cx="313" cy="260" rx="15" ry="8" fill="#fff"/>
+ <ellipse cx="229" cy="261" rx="6" ry="8" fill="#26354b"/><ellipse cx="311" cy="261" rx="6" ry="8" fill="#26354b"/>
+ <path d="M270 268 L262 298 L274 301" stroke="#b97d69" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M250 326 Q270 339 290 326" stroke="#9d5f59" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M158 235 Q140 290 180 312 M382 235 Q400 290 360 312" stroke="#e1a58d" stroke-width="17" fill="none"/>
+ <path d="M190 205 Q270 180 350 205" stroke="#f4cbb5" stroke-width="4" fill="none"/>
+ <path d="M220 400 L270 450 L320 400 L365 640 L175 640Z" fill="#f4cbb5" opacity=".22"/>
+ <path d="M225 405 L270 454 L315 405" stroke="#9d8ad0" stroke-width="12" fill="none"/>
+ <circle cx="415" cy="105" r="8" fill="#f4cbb5" opacity=".8"/><circle cx="125" cy="380" r="6" fill="#f4cbb5" opacity=".7"/>
+ </g></symbol></defs><g transform="rotate(-4 256 320)">
+ <rect width="512" height="640" rx="38" fill="#40345b"/>
+ <circle cx="120" cy="145" r="130" fill="#9d8ad0" opacity=".22"/>
+ <circle cx="405" cy="340" r="170" fill="#f4cbb5" opacity=".12"/>
+ <path d="M55 640 Q70 440 256 390 Q442 440 457 640Z" fill="#9d8ad0"/>
+ <path d="M204 372 L222 330 L290 330 L308 372 L256 445Z" fill="#e1a58d"/>
+ <ellipse cx="256" cy="238" rx="105" ry="130" fill="#e1a58d"/>
+ <path d="M152 225 Q130 100 256 78 Q380 92 361 230 L348 260 Q321 205 304 193 Q256 228 202 193 Q181 222 163 265Z" fill="#29243d"/>
+ <path d="M156 235 Q141 95 256 82 Q366 88 356 235 L321 190 Q266 155 214 190 L180 235Z" fill="#29243d"/>
+ <path d="M194 245 Q214 231 236 244 M276 244 Q298 231 318 245" stroke="#29243d" stroke-width="9" stroke-linecap="round" fill="none"/>
+ <ellipse cx="213" cy="260" rx="15" ry="8" fill="#fff"/><ellipse cx="299" cy="260" rx="15" ry="8" fill="#fff"/>
+ <ellipse cx="215" cy="261" rx="6" ry="8" fill="#26354b"/><ellipse cx="297" cy="261" rx="6" ry="8" fill="#26354b"/>
+ <path d="M256 268 L248 298 L260 301" stroke="#b97d69" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M236 326 Q256 339 276 326" stroke="#9d5f59" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M144 235 Q126 290 166 312 M368 235 Q386 290 346 312" stroke="#e1a58d" stroke-width="17" fill="none"/>
+ <path d="M176 205 Q256 180 336 205" stroke="#f4cbb5" stroke-width="4" fill="none"/>
+ <path d="M206 400 L256 450 L306 400 L351 640 L161 640Z" fill="#f4cbb5" opacity=".22"/>
+ <path d="M211 405 L256 454 L301 405" stroke="#9d8ad0" stroke-width="12" fill="none"/>
+ <circle cx="401" cy="105" r="8" fill="#f4cbb5" opacity=".8"/><circle cx="111" cy="380" r="6" fill="#f4cbb5" opacity=".7"/>
+ </g></svg>
