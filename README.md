@@ -83,3 +83,5 @@ The site is served from the repository's GitHub Pages project path, so the confi
 - Practice questions are original study questions, not official PYQs or guaranteed predictions. Use official shift-wise papers for final exam practice.
 - Historical frequency is a revision guide, not a forecast. Chapter labels can differ between source analyses and the app's combined chapter groups.
 - Offline launch depends on having opened the app online first so the app shell and visited assets can be cached.
+
+- **Anime Wisdom** is included inside Daily Wisdom: a vertical reel of 30 original anime-inspired quote cards, with daily scene variation and locally saved favourites. Quotes are original, not copied anime dialogue.
