@@ -29,7 +29,7 @@ export default function App() {
   const [message, setMessage] = useState("");
   const [robotMood, setRobotMood] = useState<"happy" | "thinking" | "celebrate" | "sleepy" | "sad" | "surprised" | "concerned" | "confident">("happy");
   const [theme, setTheme] = useState<"dark" | "light">(
-    () => (localStorage.getItem("jee-vault-theme") as "dark" | "light") || "dark"
+    () => (localStorage.getItem("jee-vault-theme") as "dark" | "light") || "light"
   );
 
   useEffect(() => {
