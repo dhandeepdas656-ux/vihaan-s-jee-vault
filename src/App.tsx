@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import JSZip from "jszip";
 import {
   Atom, BookOpen, Bookmark, Check, ChevronLeft, FileText, FlaskConical,
-  FolderPlus, Heart, Image as ImageIcon, Import, Library, Moon, Plus,
+  FolderPlus, Heart, Image as ImageIcon, Import, Library, Moon, Plus, BookMarked,
   Search, Sun, Trash2, Upload, X, Calculator, MoreHorizontal
 } from "lucide-react";
 import { db, type Chapter, type ChapterStatus, type StudyFile, type Subject } from "./db";
@@ -24,6 +24,7 @@ export default function App() {
   const [selected, setSelected] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<"library" | "favorites" | "progress" | "pyq" | "mock">("library");
+  const [shortNotesOpenRequest, setShortNotesOpenRequest] = useState(0);
   const [viewer, setViewer] = useState<StudyFile | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -184,7 +185,7 @@ export default function App() {
   return <main className="app">
     <header className="topbar">
       <div className="brand">
-        <QuickAccess onSelectSubject={(nextSubject) => { setSubject(nextSubject); setTab("library"); setSelected(null); setQuery(""); }} />
+        <QuickAccess openNotesRequest={shortNotesOpenRequest} onSelectSubject={(nextSubject) => { setSubject(nextSubject); setTab("library"); setSelected(null); setQuery(""); }} />
         <div><b>Vihaan's JEE Vault</b><small>YOUR PERSONAL REVISION LIBRARY</small></div>
       </div>
       <div className="topbarActions"><StudyMusic/><button className="iconBtn" aria-label="Switch theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
@@ -213,6 +214,7 @@ export default function App() {
       <button className={tab === "library" ? "active" : ""} onClick={() => { setTab("library"); setSelected(null); }}><Library size={16}/> Library</button>
       <button className={tab === "favorites" ? "active" : ""} onClick={() => { setTab("favorites"); setSelected(null); }}><Heart size={16}/> Favourites</button>
       <button className={tab === "progress" ? "active" : ""} onClick={() => { setTab("progress"); setSelected(null); }}><Check size={16}/> Progress</button>
+      <button type="button" onClick={() => { setShortNotesOpenRequest((value) => value + 1); setSelected(null); }}><BookMarked size={16}/> Short Notes</button>
       <button className={tab === "pyq" ? "active" : ""} onClick={() => { setTab("pyq"); setSelected(null); }}><BookOpen size={16}/> PYQ Vault</button>
       <button className={tab === "mock" ? "active" : ""} onClick={() => { setTab("mock"); setSelected(null); setQuery(""); }}><Check size={16}/> Mock Test</button>
     </nav>
