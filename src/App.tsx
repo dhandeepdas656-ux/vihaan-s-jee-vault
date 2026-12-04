@@ -3,7 +3,7 @@ import JSZip from "jszip";
 import {
   Atom, BookOpen, Bookmark, Check, ChevronLeft, FileText, FlaskConical,
   FolderPlus, Heart, Image as ImageIcon, Import, Library, Moon, Plus, BookMarked,
-  Search, Sun, Trash2, Upload, X, Calculator, MoreHorizontal
+  Search, Sun, Trash2, Upload, X, Calculator, MoreHorizontal, Sparkles
 } from "lucide-react";
 import { db, type Chapter, type ChapterStatus, type StudyFile, type Subject } from "./db";
 import PDFReader from "./PDFReader";
@@ -13,6 +13,7 @@ import StudyMusic from "./StudyMusic";
 import PYQVault from "./PYQVault";
 import MockPractice from "./MockPractice";
 import ShortNotesPage from "./ShortNotesPage";
+import DailyWisdom from "./DailyWisdom";
 
 const subjects: Subject[] = ["Physics", "Physical Chemistry", "Organic Chemistry", "Inorganic Chemistry", "Mathematics"];
 const statuses: ChapterStatus[] = ["Not Started", "Learning", "Completed", "Needs Revision"];
@@ -24,7 +25,7 @@ export default function App() {
   const [subject, setSubject] = useState<Subject>("Physics");
   const [selected, setSelected] = useState<number | null>(null);
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState<"library" | "favorites" | "progress" | "shortnotes" | "pyq" | "mock">("library");
+  const [tab, setTab] = useState<"library" | "favorites" | "progress" | "shortnotes" | "pyq" | "mock" | "wisdom">("library");
   const [viewer, setViewer] = useState<StudyFile | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -229,9 +230,10 @@ export default function App() {
       <button className={tab === "shortnotes" ? "active" : ""} type="button" onClick={() => { setTab("shortnotes"); setSelected(null); setQuery(""); }}><BookMarked size={16}/> Short Notes</button>
       <button className={tab === "pyq" ? "active" : ""} onClick={() => { setTab("pyq"); setSelected(null); }}><BookOpen size={16}/> PYQ Vault</button>
       <button className={tab === "mock" ? "active" : ""} onClick={() => { setTab("mock"); setSelected(null); setQuery(""); }}><Check size={16}/> Mock Test</button>
+      <button className={tab === "wisdom" ? "active" : ""} onClick={() => { setTab("wisdom"); setSelected(null); setQuery(""); }}><Sparkles size={16}/> Daily Wisdom</button>
     </nav>
 
-    {tab === "pyq" ? <PYQVault query={query}/> : tab === "mock" ? <MockPractice/> : tab === "shortnotes" ? <ShortNotesPage/> : selected && activeChapter ? <section className="content">
+    {tab === "wisdom" ? <DailyWisdom/> : tab === "pyq" ? <PYQVault query={query}/> : tab === "mock" ? <MockPractice/> : tab === "shortnotes" ? <ShortNotesPage/> : selected && activeChapter ? <section className="content">
       <button className="back" onClick={() => setSelected(null)}><ChevronLeft size={18}/> All chapters</button>
       <div className="chapterHeading">
         <div><span className="eyebrow">{activeChapter.subject.toUpperCase()}</span><h2>{activeChapter.name}</h2><p>{activeFiles.length} study materials</p></div>
