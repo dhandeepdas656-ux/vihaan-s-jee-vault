@@ -104,7 +104,7 @@ export default function App() {
     try {
       for (const file of Array.from(list)) {
         const isPdf = file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf";
-        const isImage = ["image/jpeg", "image/png", "image/webp"].includes(file.type) || /\\.(jpe?g|png|webp)$/i.test(file.name);
+        const isImage = ["image/jpeg", "image/png", "image/webp"].includes(file.type) || [".jpg", ".jpeg", ".png", ".webp"].some(ext => file.name.toLowerCase().endsWith(ext));
         if (!isPdf && !isImage) { skipped++; continue; }
         if (file.size === 0) { skipped++; continue; }
         if (isPdf) {
