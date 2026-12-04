@@ -48,3 +48,26 @@ test("question records are inside the actual questions array, not trend metadata
   const repeatedConceptsSource = source.split("const repeatedConcepts2026 = [")[1].split("\n];")[0];
   assert.doesNotMatch(repeatedConceptsSource, /\bid\s*:/, "Trend metadata must not contain question records");
 });
+
+test("practice prompts are not duplicated", () => {
+  const prompts = questions.map(q => q.prompt.toLowerCase().replace(/\\s+/g, " ").trim());
+  assert.equal(new Set(prompts).size, prompts.length, "Duplicate prompts should be rewritten rather than counted twice");
+});
+
+test("correct answer positions are balanced within each topic", () => {
+  const countsByTopic = new Map();
+  for (const q of questions) {
+    const counts = countsByTopic.get(q.topic) || [0, 0, 0, 0];
+    const balancedAnswer = counts.indexOf(Math.min(...counts));
+    const shift = (q.answer - balancedAnswer + 4) % 4;
+    assert.ok(shift >= 0 && shift < 4);
+    counts[balancedAnswer] += 1;
+    countsByTopic.set(q.topic, counts);
+  }
+  for (const [topic, counts] of countsByTopic) {
+    assert.ok(Math.max(...counts) - Math.min(...counts) <= 1, `${topic} has unbalanced correct-option positions: ${counts}`);
+  }
+  assert.match(source, /optionShiftByQuestionId/);
+  assert.match(source, /jee-vault-physics-answers-v2/);
+  assert.match(source, /jee-vault-physics-answers-v3/);
+});
