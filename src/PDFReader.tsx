@@ -42,7 +42,8 @@ export default function PDFReader({ file, onClose }: Props) {
     }).catch(cause => {
       console.error("Could not read saved PDF Blob:", cause);
       if (!cancelled) {
-        setError("JEE Vault couldn't read this saved PDF from device storage. The saved file has not been deleted.");
+        setUseBrowserViewer(true);
+        setError("The built-in reader could not read this PDF. Trying your browser PDF viewer instead. The saved file has not been deleted.");
         setLoading(false);
       }
     });
@@ -129,7 +130,8 @@ export default function PDFReader({ file, onClose }: Props) {
         onLoadError={(cause) => {
           console.error("PDF.js could not parse the saved file:", cause);
           setLoading(false);
-          setError(`PDF.js couldn't open this file: ${cause instanceof Error ? cause.message : String(cause)}`);
+          setUseBrowserViewer(true);
+          setError("The built-in reader could not open this PDF. Trying your browser PDF viewer instead.");
         }}
         onSourceError={(cause) => {
           console.error("PDF source error:", cause);
