@@ -434,3 +434,18 @@ footer{border-top:1px solid var(--border)}
 .physicsRouteSwitch button.active{background:#2563eb;color:white;border-color:#2563eb}
 .physicsRouteHint{display:flex;align-items:center;gap:6px;color:var(--muted,#64748b);font-size:.8rem;padding:7px}
 @media(max-width:620px){.physicsAnalysisGrid{grid-template-columns:1fr}.physicsRouteSwitch{align-items:flex-start;flex-direction:column}.physicsRouteSwitch>div:last-child{width:100%}.physicsRouteSwitch button{flex:1}}
+
+
+/* Per-topic question-bank target coverage */
+.physicsCoverageProgress{margin-top:10px;padding:10px;border:1px solid rgba(37,99,235,.18);border-radius:11px;background:rgba(37,99,235,.055)}
+.physicsCoverageProgress>div{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}
+.physicsCoverageProgress>div b{color:var(--accent);white-space:nowrap}
+.physicsCoverageProgress>i{display:block;height:7px;margin-top:8px;border-radius:9px;background:rgba(100,116,139,.18);overflow:hidden}
+.physicsCoverageProgress>i>span{display:block;height:100%;border-radius:9px;background:var(--gradient)}
+.physicsCoverageProgress small{display:block;margin-top:7px;color:var(--muted);font-size:9px;line-height:1.45}
+.physicsRepeated2026{margin-top:14px;padding:11px;border-radius:12px;background:rgba(255,255,255,.52);border:1px solid rgba(120,140,170,.16)}
+.physicsRepeated2026>b{display:block;font-size:.8rem;margin-bottom:8px}
+.physicsRepeated2026>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.physicsRepeated2026>div>span{display:flex;justify-content:space-between;gap:6px;padding:7px 8px;border-radius:8px;background:rgba(120,140,170,.09);font-size:.72rem;color:var(--text)}
+.physicsRepeated2026 strong{color:var(--accent);white-space:nowrap}
+@media(max-width:420px){.physicsRepeated2026>div{grid-template-columns:1fr}}
