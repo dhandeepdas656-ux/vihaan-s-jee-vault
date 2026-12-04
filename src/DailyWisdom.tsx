@@ -192,16 +192,18 @@ export default function DailyWisdom(){
    <button role="tab" aria-selected={view==="lessons"} className={view==="lessons"?"active":""} onClick={()=>setView("lessons")}>Daily Lessons</button>
    <button role="tab" aria-selected={view==="anime"} className={view==="anime"?"active":""} onClick={()=>setView("anime")}>✦ Anime Wisdom</button>
   </div>
-  {view==="anime" ? <section className="animeWisdom">
-   <div className={"animeQuoteScene scene-"+quote.mood} style={{backgroundImage:`linear-gradient(180deg,rgba(9,23,49,.12) 0%,rgba(9,23,49,.18) 42%,rgba(8,19,39,.76) 100%),url("${import.meta.env.BASE_URL}anime-scenes.webp")`,backgroundSize:"cover,200% 200%",backgroundPosition:`center,${["left top","right top","left bottom","right bottom"][quoteIndex%4]}`,backgroundRepeat:"no-repeat,no-repeat"}}>
+  {view==="anime" ? <section className="animeWisdom" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.reelY=String(e.touches[0].clientY);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.reelY||0),diff=e.changedTouches[0].clientY-start;if(Math.abs(diff)>55)moveQuote(diff<0?1:-1);}}>
+   <div className="animeReelProgress" aria-label="Quote progress">{dailyQuotes.map((q,i)=><button key={i} aria-label={"Go to quote "+(i+1)} className={i===quoteIndex?"current":i<quoteIndex?"watched":""} onClick={()=>setQuoteIndex(i)} />)}</div>
+   <div className={"animeQuoteScene scene-"+quote.mood+" series-"+quote.series.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")} style={{backgroundImage:`linear-gradient(180deg,rgba(9,23,49,.04) 0%,rgba(9,23,49,.08) 35%,rgba(8,19,39,.82) 100%),url("${import.meta.env.BASE_URL}anime-scenes.webp")`,backgroundSize:"cover,200% 200%",backgroundPosition:`center,${["left top","right top","left bottom","right bottom"][quoteIndex%4]}`,backgroundRepeat:"no-repeat,no-repeat"}}>
     <div className="animeSkyGlow"/><div className="animeMoon"/><div className="animeCloud animeCloudOne"/><div className="animeCloud animeCloudTwo"/>
     <div className="animeHorizon"/><div className="animeHill animeHillBack"/><div className="animeHill animeHillFront"/>
-    <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(quoteIndex+1).padStart(2,"0")} / 30</span></div>
-    <div className="animeQuoteContent"><span className="animeSceneTag">{quote.scene}</span><span className="animeInspirationTag">{inspiration}</span>{quote.character&&<span className="animeCharacterTag">✦ {quote.character}</span>}<h3>“{quote.line}”</h3><p>{quote.note}</p></div>
+    <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(quoteIndex+1).padStart(2,"0")} / {dailyQuotes.length}</span></div>
+    <div className="animeQuoteContent"><span className="animeSceneTag">{quote.scene}</span><span className="animeInspirationTag">{quote.series}</span>{quote.character&&<span className="animeCharacterTag">✦ {quote.character}</span>}<h3>“{quote.line}”</h3><p>{quote.note}</p></div>
     <div className="animeQuoteBottom"><span>AN ORIGINAL VAULT QUOTE</span><button onClick={toggleQuote} aria-label={savedQuotes.includes(quote.line)?"Remove saved quote":"Save quote"}>{savedQuotes.includes(quote.line)?<BookmarkCheck size={19}/>:<Bookmark size={19}/>}</button></div>
+    <button className="animeReelPrev" aria-label="Previous quote" onClick={()=>moveQuote(-1)} /><button className="animeReelNext" aria-label="Next quote" onClick={()=>moveQuote(1)} />
    </div>
-   <div className="animeQuoteControls"><button onClick={()=>moveQuote(-1)}><ChevronLeft size={17}/> Previous</button><span>{savedQuotes.length} saved</span><button onClick={()=>moveQuote(1)}>Next quote <ChevronRight size={17}/></button></div>
-   <p className="animeQuoteFoot">30 quote cards each day: 10 original scenic wisdom cards plus 20 character-inspired cards featuring characters from popular anime. The writing is original, not copied episode dialogue. Save your favourites.</p>
+   <div className="animeQuoteControls"><button onClick={()=>moveQuote(-1)}><ChevronLeft size={17}/> Previous</button><span>{savedQuotes.length} saved · swipe up/down</span><button onClick={()=>moveQuote(1)}>Next <ChevronRight size={17}/></button></div>
+   <p className="animeQuoteFoot">30 daily reels: 10 original scenic wisdom cards and 20 character-inspired cards from popular anime. Original writing, with character spotlights and a different themed backdrop for each series.</p>
   </section> : <>
   <div className="wisdomProgress"><i><span style={{width:(done.length*10)+"%"}}/></i></div>
   <article className="wisdomVertical" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.touchX=String(e.touches[0].clientX);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.touchX||0),diff=e.changedTouches[0].clientX-start;if(Math.abs(diff)>45)move(diff<0?1:-1);}}>
