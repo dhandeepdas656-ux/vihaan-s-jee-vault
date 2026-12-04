@@ -650,30 +650,34 @@ const quickPriorityChapters = new Set([
 // Historical paper analysis: 2024–26 share and average questions per paper.
 // Chapter labels are aligned to the closest chapter names used in this practice bank.
 const recentAnalysis = [
-  { chapter: "Ray Optics", share: "6.4%", perPaper: "1.71", rank: 1 },
-  { chapter: "Current Electricity", share: "6.3%", perPaper: "1.69", rank: 2 },
-  { chapter: "Rotational Motion", share: "6.1%", perPaper: "1.64", rank: 3 },
-  { chapter: "Units and Measurements", share: "6.1%", perPaper: "1.64", rank: 4 },
-  { chapter: "Properties of Solids and Fluids", share: "5.1%", perPaper: "1.36", rank: 5 },
-  { chapter: "Kinematics", share: "4.8%", perPaper: "1.28", rank: 6 },
-  { chapter: "Moving Charges and Magnetism", share: "4.8%", perPaper: "1.28", rank: 7 },
-  { chapter: "Electrostatics", share: "4.6%", perPaper: "1.22", rank: 8 },
-  { chapter: "Laws of Motion", share: "4.5%", perPaper: "1.21", rank: 9 },
-  { chapter: "Wave Optics", share: "4.3%", perPaper: "1.14", rank: 10 },
-  { chapter: "Thermodynamics", share: "3.5%", perPaper: "0.95", rank: 14 },
-  { chapter: "Gravitation", share: "3.2%", perPaper: "0.84", rank: 15 },
-  { chapter: "Kinetic Theory of Gases", share: "3.1%", perPaper: "0.83", rank: 16 },
-  { chapter: "Electromagnetic Waves", share: "3.0%", perPaper: "0.81", rank: 17 },
-  { chapter: "Alternating Current", share: "2.9%", perPaper: "0.78", rank: 18 },
-  { chapter: "Atoms", share: "2.8%", perPaper: "0.76", rank: 19 },
-  { chapter: "Work, Energy and Power", share: "2.8%", perPaper: "0.76", rank: 20 },
-  { chapter: "Electromagnetic Induction", share: "2.8%", perPaper: "0.74", rank: 21 },
-  { chapter: "Oscillations", share: "2.6%", perPaper: "0.71", rank: 22 },
-  { chapter: "Nuclei", share: "2.6%", perPaper: "0.69", rank: 23 },
-  { chapter: "Waves", share: "1.9%", perPaper: "0.52", rank: 24 },
-  { chapter: "Thermal Properties of Matter", share: "1.9%", perPaper: "0.50", rank: 25 },
-  { chapter: "Magnetism and Matter", share: "0.9%", perPaper: "0.24", rank: 27 }
-];
+  { chapter: "Ray Optics and Optical Instruments", bankChapter: "Ray Optics", share: "6.4%", perPaper: "1.71", rank: 1 },
+  { chapter: "Current Electricity", bankChapter: "Current Electricity", share: "6.3%", perPaper: "1.69", rank: 2 },
+  { chapter: "System of Particles and Rotational Motion", bankChapter: "Rotational Motion", share: "6.1%", perPaper: "1.64", rank: 3 },
+  { chapter: "Units and Measurements", bankChapter: "Units and Measurements", share: "6.1%", perPaper: "1.64", rank: 4 },
+  { chapter: "Mechanical Properties of Fluids", bankChapter: "Properties of Solids and Fluids", share: "5.1%", perPaper: "1.36", rank: 5 },
+  { chapter: "Kinematics", bankChapter: "Kinematics", share: "4.8%", perPaper: "1.28", rank: 6 },
+  { chapter: "Moving Charges and Magnetism", bankChapter: "Moving Charges and Magnetism", share: "4.8%", perPaper: "1.28", rank: 7 },
+  { chapter: "Electric Charges and Fields", bankChapter: "Electrostatics", share: "4.6%", perPaper: "1.22", rank: 8 },
+  { chapter: "Laws of Motion", bankChapter: "Laws of Motion", share: "4.5%", perPaper: "1.21", rank: 9 },
+  { chapter: "Wave Optics", bankChapter: "Wave Optics", share: "4.3%", perPaper: "1.14", rank: 10 },
+  { chapter: "Electrostatic Potential and Capacitance", bankChapter: "Electrostatics", share: "4.0%", perPaper: "1.07", rank: 11 },
+  { chapter: "Semiconductor Electronics", bankChapter: "Semiconductor Electronics", share: "3.7%", perPaper: "0.98", rank: 12 },
+  { chapter: "Dual Nature of Radiation and Matter", bankChapter: "Dual Nature of Matter", share: "3.6%", perPaper: "0.97", rank: 13 },
+  { chapter: "Thermodynamics", bankChapter: "Thermodynamics", share: "3.5%", perPaper: "0.95", rank: 14 },
+  { chapter: "Gravitation", bankChapter: "Gravitation", share: "3.2%", perPaper: "0.84", rank: 15 },
+  { chapter: "Kinetic Theory", bankChapter: "Kinetic Theory of Gases", share: "3.1%", perPaper: "0.83", rank: 16 },
+  { chapter: "Electromagnetic Waves", bankChapter: "Electromagnetic Waves", share: "3.0%", perPaper: "0.81", rank: 17 },
+  { chapter: "Alternating Current", bankChapter: "Alternating Current", share: "2.9%", perPaper: "0.78", rank: 18 },
+  { chapter: "Atoms", bankChapter: "Atoms", share: "2.8%", perPaper: "0.76", rank: 19 },
+  { chapter: "Work, Energy and Power", bankChapter: "Work, Energy and Power", share: "2.8%", perPaper: "0.76", rank: 20 },
+  { chapter: "Electromagnetic Induction", bankChapter: "Electromagnetic Induction", share: "2.8%", perPaper: "0.74", rank: 21 },
+  { chapter: "Oscillations", bankChapter: "Oscillations", share: "2.6%", perPaper: "0.71", rank: 22 },
+  { chapter: "Nuclei", bankChapter: "Nuclei", share: "2.6%", perPaper: "0.69", rank: 23 },
+  { chapter: "Waves", bankChapter: "Waves", share: "1.9%", perPaper: "0.52", rank: 24 },
+  { chapter: "Thermal Properties of Matter", bankChapter: "Thermal Properties of Matter", share: "1.9%", perPaper: "0.50", rank: 25 },
+  { chapter: "Mechanical Properties of Solids", bankChapter: "Properties of Solids and Fluids", share: "1.6%", perPaper: "0.43", rank: 26 },
+  { chapter: "Magnetism and Matter", bankChapter: "Magnetism and Matter", share: "0.9%", perPaper: "0.24", rank: 27 }
+];;
 
 
 const repeatedConcepts2026 = [
@@ -717,7 +721,7 @@ export default function PhysicsQuestionBank() {
       (query.trim() === "" || `${q.chapter} ${q.topic} ${q.prompt}`.toLowerCase().includes(query.toLowerCase()))
     );
     if (practiceRoute === "important") {
-      const rank = new Map(recentAnalysis.map(item => [item.chapter, item.rank]));
+      const rank = new Map(recentAnalysis.map(item => [item.bankChapter, Math.min(item.rank, recentAnalysis.find(other => other.bankChapter === item.bankChapter)?.rank ?? item.rank)]));
       filtered.sort((a, b) => (rank.get(a.chapter) ?? 99) - (rank.get(b.chapter) ?? 99) || a.id - b.id);
     }
     return filtered;
@@ -788,7 +792,7 @@ export default function PhysicsQuestionBank() {
       </div>
       <details className="physicsAnalysisDetails"><summary>Show more chapter trends</summary><div className="physicsAnalysisGrid">{recentAnalysis.slice(10).map(item => <div key={item.chapter}><b>#{item.rank} {item.chapter}</b><span>{item.share} · {item.perPaper} per paper</span></div>)}</div></details>
       <div className="physicsRepeated2026"><b>Repeated concepts reported in 2026</b><div>{repeatedConcepts2026.map(item => <span key={item.name}>{item.name}<strong>{item.count}×</strong></span>)}</div></div>
-      <small>Source: Shiwam’s Classes counted 1,550 Physics questions from 58 shifts in 2024–26. Repeated-concept counts are separately reported by Edurack for 2026. Chapter labels and grouping can vary by analysis provider. Historical frequency is not a prediction.</small>
+      <small>Sources: <a href="https://shiwamsclass.com/jee/main-physics-chapter-wise-weightage/" target="_blank" rel="noreferrer">Shiwam’s Classes — 1,550 Physics questions across 58 shifts (2024–26)</a> and <a href="https://www.edurack.in/jee/paper-analysis/2026/physics" target="_blank" rel="noreferrer">Edurack — repeated Physics concepts in 2026</a>. Figures use each source’s chapter labels; bank chapters may combine syllabus chapters. Historical frequency is not a prediction.</small>
     </section>
     <div className="physicsRouteSwitch">
       <div><b>Choose your practice route</b><span>{practiceRoute === "important" ? "Short-time route: recent high-frequency chapters first." : "Full route: questions from every mapped topic."}</span></div>
