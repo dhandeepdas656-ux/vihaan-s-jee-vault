@@ -250,3 +250,40 @@ footer button,.importBtn{position:relative;display:flex;align-items:center;gap:7
 .mood-confident .robot-eyes i{height:8px;transform:translateY(1px)}
 .mood-confident .robot-mouth{width:13px;height:6px;border:0;border-bottom:2px solid #5482a3;border-radius:0 0 12px 12px}
 @media(max-width:420px){.buddyPreferenceRow{align-items:flex-start;flex-direction:column}.buddyPreferenceRow>div{justify-content:flex-start}.buddyVoiceControls button{font-size:9px;padding:8px 4px}}
+
+
+/* PYQ Vault */
+.pyqVault{padding-bottom:34px}
+.pyqHero{padding:23px 20px;margin:4px 0 24px;border-radius:21px;background:linear-gradient(135deg,#243d70,#435fc0 58%,#6d67db);color:#fff;box-shadow:0 12px 30px #263d8733}
+.pyqHero .eyebrow{color:#d9e7ff}.pyqHero h2{font:800 clamp(25px,6vw,34px) Manrope;margin:9px 0}.pyqHero h2 em{font-style:normal;color:#c8e9ff}.pyqHero p{font-size:12px;line-height:1.6;color:#e5edff;max-width:470px}
+.pyqStats{display:flex;gap:8px;margin-top:17px}.pyqStats>div{flex:1;padding:9px 10px;border-radius:11px;background:#ffffff18;border:1px solid #ffffff22}.pyqStats b{display:block;font:800 20px Manrope}.pyqStats span{font-size:10px;color:#e2eaff}
+.pyqSectionHead{display:flex;align-items:center;justify-content:space-between;margin:24px 0 12px}.pyqSectionHead h3,.pyqMockCard h3{font:800 18px Manrope;margin:4px 0 0}.pyqSectionHead>svg{color:var(--accent)}
+.pyqYearGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.pyqYearGrid button{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:10px 3px;color:var(--text);font-size:12px;font-weight:700}
+.pyqYearGrid button.selected{background:var(--gradient);border-color:transparent;color:white}
+.pyqYearNote,.pyqMuted{font-size:11px;line-height:1.55;color:var(--muted);margin:10px 0}
+.pyqSubjectTabs{display:flex;gap:6px;overflow-x:auto;padding:3px 0 6px}
+.pyqSubjectTabs button{flex:none;border:1px solid var(--border);border-radius:20px;background:var(--panel);padding:8px 12px;color:var(--muted);font-size:11px}
+.pyqSubjectTabs button.active{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.pyqResourceList{display:grid;gap:8px}
+.pyqResource{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:13px;background:var(--panel);color:var(--text);text-decoration:none}
+.pyqResource>svg{flex:none;color:var(--muted)}
+.pyqResourceIcon{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--soft);color:var(--accent)}
+.pyqResourceText{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.pyqResourceText b{font-size:12px}.pyqResourceText small{font-size:10px;line-height:1.4;color:var(--muted)}.pyqResourceText i{font-style:normal;font-size:9px;color:var(--accent)}
+.pyqEmpty{font-size:12px;color:var(--muted);padding:15px}
+.pyqFocusGrid{display:grid;grid-template-columns:1fr;gap:9px}
+.pyqFocusCard{padding:13px;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
+.pyqFocusCard>b{font:700 13px Manrope;color:var(--accent)}
+.pyqFocusCard ol{padding-left:19px;margin:9px 0 0}.pyqFocusCard li{font-size:11px;color:var(--muted);line-height:1.55;padding:2px 0}
+.pyqMockCard{margin-top:25px;padding:17px;border:1px solid var(--border);border-radius:17px;background:linear-gradient(145deg,var(--panel),var(--panel2))}
+.pyqMockCard>.eyebrow{display:block}.pyqMockCard>p{font-size:11px;line-height:1.55;color:var(--muted)}
+.pyqTimer{text-align:center;font:800 clamp(30px,9vw,42px) Manrope;letter-spacing:2px;padding:14px 0;color:var(--accent);font-variant-numeric:tabular-nums}
+.pyqTimerActions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pyqTimerActions button,.pyqMockLink{display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:10px;padding:10px 13px;background:var(--gradient);color:#fff;font-size:11px;font-weight:700;text-decoration:none}
+.pyqTimerActions button.secondary{background:var(--panel);border:1px solid var(--border);color:var(--text)}
+.pyqTimerActions button:disabled{opacity:.5}
+.pyqTimerHint{font-size:10px!important;text-align:center;color:var(--accent)!important}
+.pyqMockLink{margin-top:12px;background:var(--soft);color:var(--accent);border:1px solid var(--border)}
+.pyqTip{display:flex;gap:10px;margin-top:16px;padding:12px;border-radius:12px;background:var(--soft);color:var(--muted);font-size:10px;line-height:1.55}.pyqTip svg{flex:none;color:var(--accent)}.pyqTip b{color:var(--text)}
+@media(min-width:600px){.pyqFocusGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pyqHero{padding:28px}}

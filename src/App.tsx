@@ -10,6 +10,7 @@ import PDFReader from "./PDFReader";
 import RobotCompanion from "./RobotCompanion";
 import QuickAccess from "./QuickAccess";
 import StudyMusic from "./StudyMusic";
+import PYQVault from "./PYQVault";
 
 const subjects: Subject[] = ["Physics", "Physical Chemistry", "Organic Chemistry", "Inorganic Chemistry", "Mathematics"];
 const statuses: ChapterStatus[] = ["Not Started", "Learning", "Completed", "Needs Revision"];
@@ -21,7 +22,7 @@ export default function App() {
   const [subject, setSubject] = useState<Subject>("Physics");
   const [selected, setSelected] = useState<number | null>(null);
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState<"library" | "favorites" | "progress">("library");
+  const [tab, setTab] = useState<"library" | "favorites" | "progress" | "pyq">("library");
   const [viewer, setViewer] = useState<StudyFile | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -203,7 +204,7 @@ export default function App() {
 
     <div className="search">
       <Search size={18}/>
-      <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search chapters and subjects..."/>
+      <input value={query} onChange={event => setQuery(event.target.value)} placeholder={tab === "pyq" ? "Search PYQ sources, solutions or practice..." : "Search chapters and subjects..."}/>
       {query && <button onClick={() => setQuery("")} aria-label="Clear search"><X size={16}/></button>}
     </div>
 
@@ -211,9 +212,10 @@ export default function App() {
       <button className={tab === "library" ? "active" : ""} onClick={() => { setTab("library"); setSelected(null); }}><Library size={16}/> Library</button>
       <button className={tab === "favorites" ? "active" : ""} onClick={() => { setTab("favorites"); setSelected(null); }}><Heart size={16}/> Favourites</button>
       <button className={tab === "progress" ? "active" : ""} onClick={() => { setTab("progress"); setSelected(null); }}><Check size={16}/> Progress</button>
+      <button className={tab === "pyq" ? "active" : ""} onClick={() => { setTab("pyq"); setSelected(null); }}><BookOpen size={16}/> PYQ Vault</button>
     </nav>
 
-    {selected && activeChapter ? <section className="content">
+    {tab === "pyq" ? <PYQVault query={query}/> : selected && activeChapter ? <section className="content">
       <button className="back" onClick={() => setSelected(null)}><ChevronLeft size={18}/> All chapters</button>
       <div className="chapterHeading">
         <div><span className="eyebrow">{activeChapter.subject.toUpperCase()}</span><h2>{activeChapter.name}</h2><p>{activeFiles.length} study materials</p></div>
