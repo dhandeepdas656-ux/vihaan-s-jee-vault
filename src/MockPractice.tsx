@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Clock3, Flag, RotateCcw, Send, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Clock3, Flag, RotateCcw, Send, Trophy, Atom } from "lucide-react";
+import PhysicsQuestionBank from "./PhysicsQuestionBank";
 
 type Subject = "Physics" | "Chemistry" | "Mathematics";
 type Question = {
@@ -29,6 +30,7 @@ const STORAGE_KEY = "jee-vault-mock-attempts-v1";
 const DURATION_SECONDS = 27 * 60;
 
 export default function MockPractice() {
+  const [practiceMode, setPracticeMode] = useState<"mock" | "physics">("mock");
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [marked, setMarked] = useState<number[]>([]);
@@ -91,8 +93,10 @@ export default function MockPractice() {
     return [Math.floor(value / 60), value % 60].map(part => String(part).padStart(2, "0")).join(":");
   }
 
+  if (practiceMode === "physics") return <section className="mockPractice"><button className="secondary" onClick={() => setPracticeMode("mock")}><ArrowLeft size={16}/> Back to Mock Test</button><PhysicsQuestionBank/></section>;
+
   if (submitted) return <section className="mockPractice">
-    <div className="mockHeader"><span className="eyebrow">PRACTICE TEST COMPLETE</span><h2>Your performance</h2><p>This is an original starter practice set, not an official JEE Main paper.</p></div>
+    <div className="mockHeader"><span className="eyebrow">PRACTICE TEST COMPLETE</span><h2>Your performance</h2><p>This is an original starter practice set, not an official JEE Main paper.</p><button className="secondary" onClick={() => setPracticeMode("physics")}><Atom size={16}/> Open Physics topic practice</button></div>
     <div className="mockScoreCard"><Trophy size={26}/><strong>{score} / 36</strong><span>Score · +4 correct · −1 incorrect · 0 unattempted</span></div>
     <div className="mockResultGrid">
       <div><b>{correct}</b><span>Correct</span></div><div><b>{incorrect}</b><span>Incorrect</span></div><div><b>{unattempted}</b><span>Skipped</span></div>
@@ -106,7 +110,7 @@ export default function MockPractice() {
   </section>;
 
   return <section className="mockPractice">
-    <div className="mockHeader"><span className="eyebrow">VAULT PRACTICE ENGINE</span><h2>Starter mock test</h2><p>9 original practice questions · 3 per subject · 27 minutes · +4/−1 marking</p></div>
+    <div className="mockHeader"><span className="eyebrow">VAULT PRACTICE ENGINE</span><h2>Starter mock test</h2><p>9 original practice questions · 3 per subject · 27 minutes · +4/−1 marking</p><button className="secondary" onClick={() => setPracticeMode("physics")}><Atom size={16}/> Physics topic practice · 26 questions</button></div>
     <div className="mockExamBar"><span><Clock3 size={16}/> {formatTime(seconds)}</span><button onClick={() => setRunning(value => !value)}>{running ? "Pause" : "Start timer"}</button><span>{Object.keys(answers).length}/9 answered</span></div>
     <div className="mockQuestionPalette">{questions.map((question, i) => <button key={question.id} onClick={() => setIndex(i)} className={`${index === i ? "current" : ""} ${answers[question.id] !== undefined ? "answered" : ""} ${marked.includes(question.id) ? "marked" : ""}`} aria-label={`Question ${i + 1}`}>{i + 1}</button>)}</div>
     <article className="mockQuestionCard">
