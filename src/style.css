@@ -603,3 +603,16 @@ footer{border-top:1px solid var(--border)}
 .animeQuoteContent h3{max-width:100%;text-wrap:pretty;text-shadow:0 3px 18px #061329c9}
 .animeQuoteContent p{text-shadow:0 2px 12px #061329d9}
 .animeSceneTag,.animeInspirationTag,.animeCharacterTag{backdrop-filter:blur(8px);background:#07152c80}
+
+
+/* Character artwork layered over the scenic Anime Wisdom reel */
+.animeQuoteScene{isolation:isolate}
+.animeCharacterPortrait{position:absolute;z-index:-1;right:0;top:44px;width:min(72%,390px);height:72%;object-fit:contain;object-position:center top;filter:drop-shadow(0 18px 24px #07172d88);opacity:.98;pointer-events:none;animation:characterPortraitEnter .7s cubic-bezier(.2,.8,.2,1) both}
+.animeQuoteScene:before{z-index:0}
+.animeQuoteTop,.animeQuoteContent,.animeQuoteBottom,.animeReelPrev,.animeReelNext{z-index:1}
+.animeQuoteContent{margin-top:210px;padding-bottom:82px}
+.animeQuoteContent h3,.animeQuoteContent p{position:relative;z-index:1;text-shadow:0 2px 16px #07172df2}
+.animeCharacterPortrait~.animeQuoteContent{background:linear-gradient(180deg,transparent 0%,rgba(5,17,35,.32) 12%,rgba(5,17,35,.78) 100%);margin-left:-19px;margin-right:-19px;padding:34px 19px 84px}
+@keyframes characterPortraitEnter{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:390px){.animeCharacterPortrait{width:84%;height:67%;top:48px}.animeQuoteContent{margin-top:190px}}
+@media(prefers-reduced-motion:reduce){.animeCharacterPortrait{animation:none}}
