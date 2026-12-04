@@ -185,7 +185,7 @@ export default function App() {
   return <main className="app">
     <header className="topbar">
       <div className="brand">
-        <QuickAccess onSelectSubject={(nextSubject) => { setSubject(nextSubject); setTab("library"); setSelected(null); setQuery(""); }} />
+        <QuickAccess onSelectSubject={(nextSubject) => { setSubject(nextSubject); setTab("library"); setSelected(null); setQuery(""); }} onOpenShortNotes={() => { setTab("shortnotes"); setSelected(null); setQuery(""); }} />
         <div><b>Vihaan's JEE Vault</b><small>YOUR PERSONAL REVISION LIBRARY</small></div>
       </div>
       <div className="topbarActions"><StudyMusic/><button className="iconBtn" aria-label="Switch theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
