@@ -34,7 +34,6 @@ async function sendQuoteNotification() {
     icon: new URL("./icon-192.png", document.baseURI).toString(),
     badge: new URL("./icon-192.png", document.baseURI).toString(),
     tag: "jee-vault-hourly-quote",
-    renotify: false,
     data: { url: new URL("./", document.baseURI).toString() }
   };
   if ("serviceWorker" in navigator) {
