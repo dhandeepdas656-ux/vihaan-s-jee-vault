@@ -712,7 +712,7 @@ export default function PhysicsQuestionBank() {
     try {
       const current = localStorage.getItem("jee-vault-physics-answers-v3");
       if (current) return JSON.parse(current) as Record<number, number>;
-      const legacy = JSON.parse(localStorage.getItem("jee-vault-physics-answers-v3") || "{}") as Record<number, number>;
+      const legacy = JSON.parse(localStorage.getItem("jee-vault-physics-answers-v2") || "{}") as Record<number, number>;
       const migrated: Record<number, number> = {};
       for (const [id, oldOption] of Object.entries(legacy)) {
         const shift = (Number(id) - 1) % 4;
