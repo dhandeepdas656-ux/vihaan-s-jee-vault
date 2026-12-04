@@ -235,7 +235,10 @@ export default function DailyWisdom(){
  const toggle=(value:string,list:string[],setter:(v:string[])=>void,storage:string)=>{const next=list.includes(value)?list.filter(x=>x!==value):[...list,value];setter(next);localStorage.setItem(storage,JSON.stringify(next));};
  const animeInspirations=["One Piece · adventure","Naruto · perseverance","Demon Slayer · family and courage","Jujutsu Kaisen · responsibility","Haikyuu!! · teamwork","My Hero Academia · growth","Attack on Titan · freedom and choices","Dragon Ball · steady improvement","Fullmetal Alchemist · consequences","Death Note · ethics and choices","Spy x Family · trust","Frieren · time and memory","Hunter × Hunter · curiosity","Bleach · identity","Slam Dunk · practice","Your Name · connection","A Silent Voice · empathy","Mob Psycho 100 · self-control","Vinland Saga · peace","Dr. Stone · curiosity"];
  const dailyQuotes=useMemo(()=>{const shift=dayNumber();const total=characterQuotes.length;return Array.from({length:total},(_,i)=>characterQuotes[(shift*7+i)%total]);},[key]);
- const reelIndex=((quoteIndex%dailyQuotes.length)+dailyQuotes.length)%dailyQuotes.length;\n const reelCycle=Math.floor(Math.abs(quoteIndex)/dailyQuotes.length);\n const quote=dailyQuotes[reelIndex];\n const artVariant=reelCycle%2;
+ const reelIndex=((quoteIndex%dailyQuotes.length)+dailyQuotes.length)%dailyQuotes.length;
+ const reelCycle=Math.floor(Math.abs(quoteIndex)/dailyQuotes.length);
+ const quote=dailyQuotes[reelIndex];
+ const artVariant=reelCycle%2;
  const inspiration=quote.character?quote.series:animeInspirations[quoteIndex%animeInspirations.length];
  const toggleQuote=()=>{const next=savedQuotes.includes(quote.line)?savedQuotes.filter(x=>x!==quote.line):[...savedQuotes,quote.line];setSavedQuotes(next);localStorage.setItem("jee-vault-anime-saved",JSON.stringify(next));};
  const moveQuote=(delta:number)=>setQuoteIndex(current=>current+delta);
@@ -249,7 +252,9 @@ export default function DailyWisdom(){
   </div>
   {view==="anime" ? <section className="animeWisdom" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.reelY=String(e.touches[0].clientY);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.reelY||0),diff=e.changedTouches[0].clientY-start;if(Math.abs(diff)>55)moveQuote(diff<0?1:-1);}}>
    <div className="animeReelProgress" aria-label="Quote progress">{dailyQuotes.map((q,i)=><button key={i} aria-label={"Go to quote "+(i+1)} className={i===reelIndex?"current":i<reelIndex?"watched":""} onClick={()=>setQuoteIndex(i)} />)}</div>
-   <div className={"animeQuoteScene scene-"+quote.mood+" series-"+quote.series.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}>\n    <svg className="animeCharacterPortrait" viewBox="0 0 512 640" role="img" aria-label={quote.character+" portrait"}><use href={`${import.meta.env.BASE_URL}character-art/${quote.character.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}.svg#portrait${artVariant?"-alt":""}`} /></svg>\n    <div className="animePortraitShade"/>
+   <div className={"animeQuoteScene scene-"+quote.mood+" series-"+quote.series.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}>
+    <svg className="animeCharacterPortrait" viewBox="0 0 512 640" role="img" aria-label={quote.character+" portrait"}><use href={`${import.meta.env.BASE_URL}character-art/${quote.character.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}.svg#portrait${artVariant?"-alt":""}`} /></svg>
+    <div className="animePortraitShade"/>
     <div className="animeSkyGlow"/><div className="animeMoon"/><div className="animeCloud animeCloudOne"/><div className="animeCloud animeCloudTwo"/>
     <div className="animeHorizon"/><div className="animeHill animeHillBack"/><div className="animeHill animeHillFront"/>
     <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(reelIndex+1).padStart(2,"0")} / {dailyQuotes.length}</span></div>
