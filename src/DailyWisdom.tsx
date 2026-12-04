@@ -43,17 +43,50 @@ const lenses: Lens[] = [
 {category:"Communication",angle:"Make the message clearer",example:"State the context, your point and the next step without blaming the other person.",action:"Practise one clear question or request."},
 {category:"Career & Skills",angle:"Turn it into a skill",example:"A small finished task can show more than a long list of plans.",action:"Choose a small skill-building task."},
 {category:"Technology",angle:"Check the tool",example:"Understand what a tool can and cannot do, and verify important outputs.",action:"Test one claim or result before relying on it."},
-{category:"Science & General Knowledge",angle:"Look for evidence",example:"Check the source, method, date and limits before accepting a claim.",action:"Find one reliable source for a fact."},
+{category:"Discover Neuroscience",angle:"Explore how the brain works",example:"Neuroscience studies the brain and nervous system, including how networks of neurons support perception, movement, memory and learning.",action:"Learn one brain-related term and explain it in your own words."},
 {category:"Decision Making",angle:"Compare choices fairly",example:"Use the same criteria for each option and include possible downsides.",action:"List two options and three criteria."},
 {category:"Digital Safety",angle:"Protect your information",example:"Avoid sharing passwords, one-time codes or unnecessary personal details.",action:"Review one privacy setting."},
 {category:"Learning & Habits",angle:"Practise deliberately",example:"Recall the idea from memory, check gaps and repeat after a delay.",action:"Do a short self-test today."}
+];
+
+const neuroscienceFacts = [
+"Neurons communicate at specialised junctions called synapses. Chemical messengers called neurotransmitters can carry signals across many synapses.",
+"The brain is plastic: experience and practice can change the strength and organisation of neural connections over time.",
+"The hippocampus is important for forming many kinds of new memories and for navigating places.",
+"The prefrontal cortex contributes to planning, decision-making and controlling attention; it works with many other brain regions.",
+"The cerebellum helps coordinate movement and balance, and also contributes to some forms of learning.",
+"Your senses do not simply record the world. The brain combines incoming signals with context and prior expectations to interpret them.",
+"Sleep supports memory processing. Different sleep stages are associated with different aspects of memory and brain function.",
+"Attention is selective: the brain prioritises some information while much other information receives less processing.",
+"Neuroplasticity does not mean the brain can learn anything instantly. Change depends on practice, feedback, time and many biological factors.",
+"The amygdala is part of a network involved in processing emotionally important information; it is not simply a single 'fear centre'.",
+"Working memory lets you temporarily hold and use a limited amount of information while doing a task.",
+"The brain uses prediction as well as sensory input to interpret what is happening around you.",
+"Motor learning improves through repeated practice and feedback, as the nervous system refines movement patterns.",
+"Neurons have specialised structures: dendrites receive many inputs, while axons carry signals away from the cell body.",
+"The blood-brain barrier helps regulate which substances move from the bloodstream into much of the brain tissue.",
+"Different brain regions work in networks. Complex abilities such as language and reasoning do not live in only one tiny spot.",
+"Memory is reconstructive. Recalling an event can involve rebuilding it from stored information rather than replaying a perfect recording.",
+"The visual system processes features such as edges, motion and colour through interacting pathways.",
+"Glial cells support neurons in several ways, including maintaining the environment around them and helping with insulation.",
+"Stress can affect attention and memory. Its effects depend on intensity, duration, context and the individual.",
+"Neurotransmitters are chemical signalling molecules; the same neurotransmitter can have different effects in different circuits.",
+"The brain's reward systems help learning by signalling outcomes that matter, but motivation is influenced by many interacting factors.",
+"Language uses distributed brain networks for understanding and producing speech, reading and writing.",
+"Brain development continues through adolescence and into early adulthood, with different systems maturing on different timelines.",
+"Exercise can influence brain health through several pathways, including blood flow, sleep and molecules involved in neural function.",
+"Habits involve learning in brain circuits that connect cues, actions and outcomes; habits can be reshaped with repeated practice.",
+"Pain is an experience created by the nervous system using sensory, emotional and contextual information; it is not a simple damage meter.",
+"Smell has close connections with brain systems involved in emotion and memory, which helps explain why scents can evoke vivid recollections.",
+"The spinal cord is part of the central nervous system and carries information between the brain and the rest of the body.",
+"Scientific understanding of the brain changes as new methods and evidence emerge; a single brain scan rarely explains a person's thoughts or personality."
 ];
 
 function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function dayNumber(){const d=new Date();return Math.floor((d.getTime()-new Date(d.getFullYear(),0,0).getTime())/86400000);}
 export default function DailyWisdom(){
  const key=todayKey(), day=(dayNumber()-1)%themes.length, theme=themes[day];
- const lessons=useMemo(()=>lenses.map((lens,i)=>({ ...lens, title:theme.topic+" — "+lens.angle, hook:theme.hook, idea:theme.principle+" "+lens.angle+" is one useful way to apply this idea.", example:lens.example+" "+theme.example, action:lens.action+" "+theme.action})),[day]);
+ const lessons=useMemo(()=>lenses.map((lens,i)=>{const brain=lens.category==="Discover Neuroscience";return ({ ...lens, title:brain?"Discover Neuroscience — "+lens.angle:theme.topic+" — "+lens.angle, hook:brain?"Your brain is a living network that keeps adapting.":theme.hook, idea:brain?"A small neuroscience insight: "+neuroscienceFacts[day]+ " Brain research is complex, so treat short facts as an introduction rather than a diagnosis or a complete explanation.":theme.principle+" "+lens.angle+" is one useful way to apply this idea.", example:brain?neuroscienceFacts[day]:lens.example+" "+theme.example, action:brain?"Reflect: where might this idea connect to learning, sleep or everyday behaviour?":lens.action+" "+theme.action});}),[day]);
  const [index,setIndex]=useState(0);
  const [saved,setSaved]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("jee-vault-wisdom-saved")||"[]");}catch{return[];}});
  const [done,setDone]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("jee-vault-wisdom-done-"+key)||"[]");}catch{return[];}});
