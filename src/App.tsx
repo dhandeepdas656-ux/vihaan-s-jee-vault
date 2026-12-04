@@ -14,6 +14,7 @@ import PYQVault from "./PYQVault";
 import MockPractice from "./MockPractice";
 import ShortNotesPage from "./ShortNotesPage";
 import DailyWisdom from "./DailyWisdom";
+import HourlyQuoteNotifications from "./HourlyQuoteNotifications";
 
 const subjects: Subject[] = ["Physics", "Physical Chemistry", "Organic Chemistry", "Inorganic Chemistry", "Mathematics"];
 const statuses: ChapterStatus[] = ["Not Started", "Learning", "Completed", "Needs Revision"];
@@ -201,7 +202,7 @@ export default function App() {
         <QuickAccess onSelectSubject={(nextSubject) => { setSubject(nextSubject); setTab("library"); setSelected(null); setQuery(""); }} onOpenShortNotes={() => { setTab("shortnotes"); setSelected(null); setQuery(""); }} onOpenWisdom={() => { setTab("wisdom"); setSelected(null); setQuery(""); }} />
         <div><b>Vihaan's JEE Vault</b><small>YOUR PERSONAL REVISION LIBRARY</small></div>
       </div>
-      <div className="topbarActions"><StudyMusic/><button className="iconBtn" aria-label="Switch theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+      <div className="topbarActions"><HourlyQuoteNotifications/><StudyMusic/><button className="iconBtn" aria-label="Switch theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
         {theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}
       </button></div>
     </header>
