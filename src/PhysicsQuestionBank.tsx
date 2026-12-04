@@ -103,7 +103,7 @@ export default function PhysicsQuestionBank() {
     {showTopics && <div className="physicsTopicGrid">{topicMap.filter(x => chapter === "All chapters" || chapter === x.chapter).map(x => <article key={x.chapter}><div><b>{x.chapter}</b><span className={x.priority.toLowerCase()}>{x.priority} focus</span></div><ul>{x.topics.map(t => <li key={t}>{t}</li>)}</ul></article>)}</div>}
 
     <div className="physicsTopicHead"><div><span className="eyebrow">SOLVE & REVIEW</span><h3>{visible.length} practice questions</h3></div><button onClick={() => { setShowSolutions({}); setDone([]); }}><RotateCcw size={15}/> Reset progress</button></div>
-    {visible.length === 0 ? <p className="mockMuted">No questions match these filters yet. Try another chapter or difficulty.</p> : visible.map((q, i) => <article className="physicsPracticeQuestion" key={q.id}>
+    {visible.length === 0 ? <p className="mockMuted">No questions match these filters yet. Try another chapter or difficulty.</p> : visible.map(q => <article className="physicsPracticeQuestion" key={q.id}>
       <div className="physicsPracticeMeta"><span>Q{q.id} · {q.chapter}</span><div><span className={q.priority.toLowerCase()}>{q.priority} priority</span><span>{q.level}</span></div></div>
       <small className="physicsTopicTag">{q.topic}</small>
       <h4>{q.prompt}</h4>
