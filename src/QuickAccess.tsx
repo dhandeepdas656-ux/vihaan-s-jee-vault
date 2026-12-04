@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Atom, BookMarked, Calculator, ChevronRight, ExternalLink, FlaskConical, Heart, Menu, Search, X } from "lucide-react";
 import { shortNoteResources, type NotesSubject } from "./shortNotes";
 import type { Subject } from "./db";
@@ -15,13 +15,13 @@ const subjects: { id: NotesSubject; label: string; hint: string; icon: typeof At
 
 const favoriteKey = "jee-vault-short-note-favorites-v1";
 
-export default function QuickAccess({ onSelectSubject }: QuickAccessProps) {
+export default function QuickAccess({ onSelectSubject, openNotesRequest = 0 }: QuickAccessProps) {
   const [open, setOpen] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
   const [activeSubject, setActiveSubject] = useState<NotesSubject>("Physics");
   const [query, setQuery] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [favorites, setFavorites] = useState<string[]>(() => {
+  useEffect(() => {\n    if (openNotesRequest > 0) {\n      setOpen(true);\n      setShowNotes(true);\n      setActiveSubject("Physics");\n      setQuery("");\n      setFavoritesOnly(false);\n    }\n  }, [openNotesRequest]);\n\n  const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(favoriteKey) || "[]");
       return Array.isArray(saved) ? saved.filter((value): value is string => typeof value === "string") : [];
