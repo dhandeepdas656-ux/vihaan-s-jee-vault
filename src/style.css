@@ -531,3 +531,7 @@ footer{border-top:1px solid var(--border)}
 .animeQuoteScene{background-color:#24466c;background-blend-mode:normal;min-height:600px}
 .animeQuoteScene:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(8,24,48,.05) 0%,rgba(8,24,48,.08) 34%,rgba(8,24,48,.18) 54%,rgba(7,18,36,.8) 100%)}
 @media(max-width:390px){.animeQuoteScene{min-height:560px}}
+
+.animeCharacterTag{display:inline-flex;align-items:center;margin:8px 0 0 5px;padding:7px 11px;border:1px solid #fff9;border-radius:999px;background:linear-gradient(120deg,#ffffff35,#9ee8ff35);box-shadow:0 4px 18px #071b3c30;color:#fff;font-size:10px;font-weight:900;letter-spacing:.35px;backdrop-filter:blur(8px)}
+.animeCharacterTag:before{content:"CHARACTER SPOTLIGHT";font-size:7px;letter-spacing:1px;opacity:.78;margin-right:7px}
+.animeQuoteContent .animeCharacterTag{display:flex;width:max-content;max-width:100%}
