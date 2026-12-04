@@ -263,7 +263,7 @@ export default function DailyWisdom(){
   {view==="anime" ? <section className="animeWisdom" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.reelY=String(e.touches[0].clientY);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.reelY||0),diff=e.changedTouches[0].clientY-start;if(Math.abs(diff)>55)moveQuote(diff<0?1:-1);}}>
    <div className="animeReelProgress" aria-label="Quote progress">{dailyQuotes.map((q,i)=><button key={i} aria-label={"Go to quote "+(i+1)} className={i===reelIndex?"current":i<reelIndex?"watched":""} onClick={()=>setQuoteIndex(i)} />)}</div>
    <div className={"animeQuoteScene scene-"+quote.mood+" series-"+quote.series.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")} style={{backgroundImage:`linear-gradient(180deg,rgba(7,15,30,.10) 0%,rgba(7,15,30,.18) 34%,rgba(7,15,30,.86) 100%),url("${animeSceneUrl(reelIndex,reelCycle)}")`,backgroundSize:"cover",backgroundPosition:"center"}}>
-    <svg className="animeCharacterPortrait" viewBox="0 0 512 640" role="img" aria-label={quote.character+" portrait"}><use href={`${import.meta.env.BASE_URL}character-art/${quote.character.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}.svg#portrait${artVariant?"-alt":""}`} /></svg>
+    
     
     <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(reelIndex+1).padStart(2,"0")} / {dailyQuotes.length}</span></div>
     <div className="animeQuoteContent"><span className="animeSceneTag">{quote.scene}</span><span className="animeInspirationTag">{quote.series}</span>{quote.character&&<span className="animeCharacterTag">✦ {quote.character}</span>}<h3>“{quote.line}”</h3><p>{quote.note}</p></div>
