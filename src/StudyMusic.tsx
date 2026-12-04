@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Headphones, Play, Pause, X, Volume2, Waves, CloudRain, AudioWaveform, Piano } from "lucide-react";
 
 type SoundMode = "pulse" | "rain" | "brown" | "keys";
@@ -112,7 +113,7 @@ export default function StudyMusic() {
 
   return <>
     <button className="studyMusicTrigger" type="button" aria-label="Open study soundscapes" onClick={() => setOpen(true)}><Headphones size={18}/><span>Audio</span></button>
-    {open && <div className="studyMusicBackdrop" onClick={() => setOpen(false)}>
+    {open && createPortal(<div className="studyMusicBackdrop" onClick={() => setOpen(false)}>
       <section className={`studyMusicPanel sound-${mode}`} role="dialog" aria-modal="true" aria-label="Study soundscapes" onClick={event => event.stopPropagation()}>
         <div className="studyMusicTop"><span className="studyMusicEyebrow">JEE VAULT AUDIO LAB</span><button className="iconBtn" type="button" aria-label="Close study music" onClick={() => setOpen(false)}><X size={18}/></button></div>
         <div className="soundVisual" aria-hidden="true">
@@ -133,6 +134,6 @@ export default function StudyMusic() {
         <label className="soundVolume"><Volume2 size={17}/><span>Volume</span><input type="range" min="0" max="70" value={volume} onChange={event => setVolume(Number(event.target.value))}/><b>{volume}%</b></label>
         <p className="soundFootnote">These are ambient sound options, not proven memory boosters. Keep the volume comfortable; use whichever sound helps you concentrate.</p>
       </section>
-    </div>}
+    </div>, document.body)}
   </>;
 }
