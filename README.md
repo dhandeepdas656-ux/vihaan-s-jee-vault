@@ -16,6 +16,15 @@ An Android-first, installable Progressive Web App (PWA) for organising JEE study
 - Four-option MCQs, worked solutions, exam tips, difficulty labels, answer feedback and locally saved practice progress.
 - 2024–2026 Physics chapter-frequency guide with links to the underlying analysis sources.
 
+
+## Daily Wisdom
+
+- A dedicated vertical, one-card-at-a-time lesson feed with touch swipe plus Previous/Next controls.
+- 10 short lessons per calendar day, across future planning, psychology, money literacy, communication, careers, technology, science/general knowledge, decision-making, digital safety and learning habits.
+- 30-day preloaded rotation: 30 daily themes combined with 10 learning lenses (300 daily lesson cards total). The rotation advances automatically from the device date; no daily command or network connection is required.
+- Save lessons and mark them learned; this progress is stored locally in the browser.
+- The preloaded lesson set repeats after 30 days. It does not fetch or generate new live content each day.
+
 ## Run locally
 
 Requirements: Node.js 20 or later.
