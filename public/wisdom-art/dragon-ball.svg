@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2400" role="img" aria-label="A radiant mountain arena with energy aura">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10213e"/><stop offset=".52" stop-color="#e47d36"/><stop offset="1" stop-color="#ffd09b"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#fff" stop-opacity=".72"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="veil" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#08162c" stop-opacity="0"/><stop offset=".56" stop-color="#08162c" stop-opacity=".14"/><stop offset="1" stop-color="#071326" stop-opacity=".78"/></linearGradient>
+</defs>
+<rect width="1600" height="2400" fill="url(#bg)"/>
+<circle cx="1210" cy="500" r="510" fill="url(#glow)" opacity=".55"/>
+<circle cx="330" cy="850" r="240" fill="#fff" opacity=".07"/>
+<g fill="#fff" opacity=".5"><circle cx="111" cy="177" r="9"/><circle cx="508" cy="790" r="4"/><circle cx="905" cy="1403" r="4"/><circle cx="1302" cy="2016" r="4"/><circle cx="99" cy="229" r="9"/><circle cx="496" cy="842" r="4"/><circle cx="893" cy="1455" r="4"/><circle cx="1290" cy="2068" r="4"/><circle cx="87" cy="281" r="9"/><circle cx="484" cy="894" r="4"/><circle cx="881" cy="1507" r="4"/><circle cx="1278" cy="2120" r="4"/><circle cx="75" cy="333" r="9"/><circle cx="472" cy="946" r="4"/><circle cx="869" cy="1559" r="4"/><circle cx="1266" cy="2172" r="4"/><circle cx="63" cy="385" r="9"/><circle cx="460" cy="998" r="4"/><circle cx="857" cy="1611" r="4"/><circle cx="1254" cy="2224" r="4"/><circle cx="51" cy="437" r="9"/><circle cx="448" cy="1050" r="4"/><circle cx="845" cy="1663" r="4"/><circle cx="1242" cy="2276" r="4"/><circle cx="39" cy="489" r="9"/><circle cx="436" cy="1102" r="4"/><circle cx="833" cy="1715" r="4"/><circle cx="1230" cy="2328" r="4"/><circle cx="27" cy="541" r="9"/><circle cx="424" cy="1154" r="4"/><circle cx="821" cy="1767" r="4"/><circle cx="1218" cy="2380" r="4"/><circle cx="15" cy="593" r="9"/><circle cx="412" cy="1206" r="4"/><circle cx="809" cy="1819" r="4"/><circle cx="1206" cy="32" r="4"/><circle cx="3" cy="645" r="9"/><circle cx="400" cy="1258" r="4"/></g>
+<path d="M0 1660 Q360 1320 730 1630 T1600 1510 V2400 H0Z" fill="#07182d" opacity=".25"/>
+<path d="M0 1940 Q420 1640 830 1900 T1600 1800 V2400 H0Z" fill="#06152a" opacity=".42"/>
+<g stroke="#fff" stroke-opacity=".32" fill="none" stroke-width="7">
+ <path d="M180 1540 Q800 1120 1420 1540"/><path d="M250 1630 Q800 1240 1350 1630"/>
+ <circle cx="800" cy="1110" r="250" stroke-opacity=".12"/>
+</g>
+<g fill="#ffd09b" opacity=".38"><path d="M0 2080 Q350 1780 720 2080 T1600 2010 V2400 H0Z"/></g>
+<rect width="1600" height="2400" fill="url(#veil)"/>
+</svg>
