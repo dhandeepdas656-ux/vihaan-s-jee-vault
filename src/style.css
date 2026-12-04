@@ -391,3 +391,24 @@ footer{border-top:1px solid var(--border)}
 .physicsPracticeSolution{margin-top:10px;padding:11px;border-radius:10px;background:var(--soft);font-size:11px;line-height:1.6;color:var(--text)}.physicsPracticeSolution p{margin:7px 0}.physicsPracticeSolution small{display:block;color:var(--muted)}
 .physicsBankFoot{margin-top:16px;font-size:10px;line-height:1.55;color:var(--muted)}
 @media(min-width:600px){.physicsTopicGrid{grid-template-columns:1fr 1fr}.physicsBankToolbar{grid-template-columns:2fr 1fr 1fr auto;align-items:end}.physicsBankToolbar>button{grid-column:auto}.physicsBankHero{padding:24px}}
+
+
+/* Physics practice interaction and honest progress */
+.physicsBankProgress{margin-top:13px;padding:10px;border:1px solid #ffffff55;border-radius:11px;background:#ffffff80}
+.physicsBankProgress>div{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}
+.physicsBankProgress>div b{color:var(--accent)}
+.physicsBankProgress>i{display:block;height:7px;margin-top:8px;border-radius:9px;background:#c9e2f3;overflow:hidden}
+.physicsBankProgress>i>span{display:block;height:100%;border-radius:9px;background:var(--gradient)}
+.physicsTopicGrid li{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.physicsTopicGrid li span{font-size:10px;line-height:1.5}
+.physicsTopicGrid li small{flex:none;font-size:9px;color:var(--accent);white-space:nowrap}
+.physicsPracticeOptions>button{display:flex;gap:8px;align-items:flex-start;text-align:left;padding:9px;border:1px solid var(--border);border-radius:9px;background:var(--panel2);color:var(--text);font:inherit;font-size:11px;line-height:1.45;cursor:pointer}
+.physicsPracticeOptions>button b{flex:none;min-width:17px;color:var(--accent)}
+.physicsPracticeOptions>button:disabled{opacity:1;cursor:default}
+.physicsPracticeOptions>button.correct{border-color:#269c70;background:#e3f8ed}
+.physicsPracticeOptions>button.incorrect{border-color:#d66b7a;background:#fff0f1}
+.physicsAnswerFeedback{margin-top:9px;padding:9px 10px;border-radius:9px;font-size:10px;line-height:1.5}
+.physicsAnswerFeedback.right{background:#e3f8ed;color:#176b4c}
+.physicsAnswerFeedback.wrong{background:#fff0f1;color:#a13e50}
+.physicsPracticeOptions>button:focus-visible,.physicsPracticeActions button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.physicsPracticeOptions>button{transition:border-color .15s,background .15s}.physicsPracticeOptions>button:not(:disabled):active{transform:scale(.995)}}
