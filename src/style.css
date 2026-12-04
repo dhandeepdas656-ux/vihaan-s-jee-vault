@@ -580,3 +580,9 @@ footer{border-top:1px solid var(--border)}
 .animeQuoteScene.series-death-note{background-color:#41465f;background-blend-mode:soft-light}
 @media(max-width:480px){.animeQuoteScene{height:72svh;min-height:520px;border-radius:19px}.animeQuoteContent{margin-top:clamp(85px,16vh,150px)}.animeQuoteControls button{padding:9px 8px}}
 @media(prefers-reduced-motion:reduce){.animeReelProgress button{transition:none}}
+
+.wisdomVisual{background-color:#284c70;background-position:center;background-repeat:no-repeat}
+.wisdomVisual:before,.wisdomVisual:after{z-index:0}
+.wisdomTopicIcon{font-size:clamp(48px,12vw,76px);line-height:1;margin:15px 0 4px;filter:drop-shadow(0 8px 18px #07162b66);opacity:.96}
+.wisdomVisualCore{max-width:100%}
+.animeQuoteScene{background-position:center;background-size:cover;background-repeat:no-repeat}
