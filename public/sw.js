@@ -1,4 +1,4 @@
-const CACHE = "jee-vault-shell-v9";
+const CACHE = "jee-vault-shell-v10";
 const BASE_PATH = new URL(self.registration.scope).pathname;
 const BASE = BASE_PATH.endsWith("/") ? BASE_PATH : BASE_PATH + "/";
 const SHELL = [BASE, `${BASE}index.html`, `${BASE}manifest.webmanifest`];
@@ -20,7 +20,7 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin === "https://anibg.com" && url.pathname.startsWith("/i/s/")) {\n    event.respondWith(caches.open(CACHE).then(async cache => {\n      const cached = await cache.match(event.request);\n      if (cached) {\n        event.waitUntil(fetch(event.request).then(response => {\n          if (response.ok || response.type === "opaque") return cache.put(event.request, response.clone());\n        }).catch(() => {}));\n        return cached;\n      }\n      const response = await fetch(event.request);\n      if (response.ok || response.type === "opaque") await cache.put(event.request, response.clone());\n      return response;\n    }));\n    return;\n  }\n  if (url.origin !== self.location.origin) return;
 
   // Always check the network for page navigations so GitHub Pages deployments
   // are not hidden behind an old cached app shell. Keep the last good shell
