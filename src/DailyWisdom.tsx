@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 
 type Theme = { topic:string; hook:string; principle:string; example:string; action:string };
@@ -249,6 +249,18 @@ export default function DailyWisdom(){
  const reelIndex=((quoteIndex%dailyQuotes.length)+dailyQuotes.length)%dailyQuotes.length;
  const reelCycle=Math.floor(Math.abs(quoteIndex)/dailyQuotes.length);
  const quote=dailyQuotes[reelIndex];
+ const [characterImage,setCharacterImage]=useState("");
+ useEffect(()=>{
+  if(!quote.character){setCharacterImage("");return;}
+  const controller=new AbortController();
+  setCharacterImage("");
+  const query="query ($search: String) { Character(search: $search) { name { full } image { large } } }";
+  fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query,variables:{search:quote.character}}),signal:controller.signal})
+   .then(response=>{if(!response.ok)throw new Error("Character image unavailable");return response.json();})
+   .then(data=>{const result=data?.data?.Character;if(result?.image?.large)setCharacterImage(result.image.large);})
+   .catch(()=>{});
+  return ()=>controller.abort();
+ },[quote.character]);
  const inspiration=quote.character?quote.series:animeInspirations[quoteIndex%animeInspirations.length];
  const toggleQuote=()=>{const next=savedQuotes.includes(quote.line)?savedQuotes.filter(x=>x!==quote.line):[...savedQuotes,quote.line];setSavedQuotes(next);localStorage.setItem("jee-vault-anime-saved",JSON.stringify(next));};
  const moveQuote=(delta:number)=>setQuoteIndex(current=>current+delta);
@@ -266,12 +278,13 @@ export default function DailyWisdom(){
     
     
     <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(reelIndex+1).padStart(2,"0")} / {dailyQuotes.length}</span></div>
+    {characterImage&&<img className="animeCharacterPortrait" src={characterImage} alt={quote.character+" character artwork"} loading="lazy" referrerPolicy="no-referrer"/>}
     <div className="animeQuoteContent"><span className="animeSceneTag">{quote.scene}</span><span className="animeInspirationTag">{quote.series}</span>{quote.character&&<span className="animeCharacterTag">✦ {quote.character}</span>}<h3>“{quote.line}”</h3><p>{quote.note}</p></div>
     <div className="animeQuoteBottom"><span>AN ORIGINAL VAULT QUOTE</span><button onClick={toggleQuote} aria-label={savedQuotes.includes(quote.line)?"Remove saved quote":"Save quote"}>{savedQuotes.includes(quote.line)?<BookmarkCheck size={19}/>:<Bookmark size={19}/>}</button></div>
     <button className="animeReelPrev" aria-label="Previous quote" onClick={()=>moveQuote(-1)} /><button className="animeReelNext" aria-label="Next quote" onClick={()=>moveQuote(1)} />
    </div>
    <div className="animeQuoteControls"><button onClick={()=>moveQuote(-1)}><ChevronLeft size={17}/> Previous</button><span>{savedQuotes.length} saved · swipe up/down</span><button onClick={()=>moveQuote(1)}>Next <ChevronRight size={17}/></button></div>
-   <p className="animeQuoteFoot">76 character spotlights, each paired with its own cinematic 1920×1080 anime-style scene. Returning characters receive a different scene and lighting. Backgrounds: AniBG, used under its project licence. Character quotes are original Vault writing.</p>
+   <p className="animeQuoteFoot">76 character spotlights with character portraits loaded on demand from AniList and cinematic 1920×1080 scenery from AniBG. Portrait images remain hosted by their source; an internet connection is required. Character quotes are original Vault writing.</p>
   </section> : <>
   <div className="wisdomProgress"><i><span style={{width:(done.length*10)+"%"}}/></i></div>
   <article className="wisdomVertical" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.touchX=String(e.touches[0].clientX);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.touchX||0),diff=e.changedTouches[0].clientX-start;if(Math.abs(diff)>45)move(diff<0?1:-1);}}>
