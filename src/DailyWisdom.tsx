@@ -179,7 +179,7 @@ export default function DailyWisdom(){
  const [done,setDone]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("jee-vault-wisdom-done-"+key)||"[]");}catch{return[];}});
  const toggle=(value:string,list:string[],setter:(v:string[])=>void,storage:string)=>{const next=list.includes(value)?list.filter(x=>x!==value):[...list,value];setter(next);localStorage.setItem(storage,JSON.stringify(next));};
  const animeInspirations=["One Piece · adventure","Naruto · perseverance","Demon Slayer · family and courage","Jujutsu Kaisen · responsibility","Haikyuu!! · teamwork","My Hero Academia · growth","Attack on Titan · freedom and choices","Dragon Ball · steady improvement","Fullmetal Alchemist · consequences","Death Note · ethics and choices","Spy x Family · trust","Frieren · time and memory","Hunter × Hunter · curiosity","Bleach · identity","Slam Dunk · practice","Your Name · connection","A Silent Voice · empathy","Mob Psycho 100 · self-control","Vinland Saga · peace","Dr. Stone · curiosity"];
- const dailyQuotes=useMemo(()=>{const shift=dayNumber();const scenic=Array.from({length:10},(_,i)=>({...animeQuotes[(shift+i)%animeQuotes.length],character:"",series:""}));const characters=Array.from({length:10},(_,i)=>characterQuotes[(shift*3+i)%characterQuotes.length]);return [...scenic,...characters];},[key]);
+ const dailyQuotes=useMemo(()=>{const shift=dayNumber();const scenic=Array.from({length:10},(_,i)=>({...animeQuotes[(shift+i)%animeQuotes.length],character:"",series:""}));const characters=Array.from({length:20},(_,i)=>characterQuotes[(shift*7+i)%characterQuotes.length]);return [...scenic,...characters];},[key]);
  const quote=dailyQuotes[quoteIndex%dailyQuotes.length];
  const inspiration=quote.character?quote.series:animeInspirations[quoteIndex%animeInspirations.length];
  const toggleQuote=()=>{const next=savedQuotes.includes(quote.line)?savedQuotes.filter(x=>x!==quote.line):[...savedQuotes,quote.line];setSavedQuotes(next);localStorage.setItem("jee-vault-anime-saved",JSON.stringify(next));};
@@ -196,12 +196,12 @@ export default function DailyWisdom(){
    <div className={"animeQuoteScene scene-"+quote.mood} style={{backgroundImage:`linear-gradient(180deg,rgba(9,23,49,.12) 0%,rgba(9,23,49,.18) 42%,rgba(8,19,39,.76) 100%),url("${import.meta.env.BASE_URL}anime-scenes.webp")`,backgroundSize:"cover,200% 200%",backgroundPosition:`center,${["left top","right top","left bottom","right bottom"][quoteIndex%4]}`,backgroundRepeat:"no-repeat,no-repeat"}}>
     <div className="animeSkyGlow"/><div className="animeMoon"/><div className="animeCloud animeCloudOne"/><div className="animeCloud animeCloudTwo"/>
     <div className="animeHorizon"/><div className="animeHill animeHillBack"/><div className="animeHill animeHillFront"/>
-    <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(quoteIndex+1).padStart(2,"0")} / 20</span></div>
+    <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(quoteIndex+1).padStart(2,"0")} / 30</span></div>
     <div className="animeQuoteContent"><span className="animeSceneTag">{quote.scene}</span><span className="animeInspirationTag">{inspiration}</span>{quote.character&&<span className="animeCharacterTag">✦ {quote.character}</span>}<h3>“{quote.line}”</h3><p>{quote.note}</p></div>
     <div className="animeQuoteBottom"><span>AN ORIGINAL VAULT QUOTE</span><button onClick={toggleQuote} aria-label={savedQuotes.includes(quote.line)?"Remove saved quote":"Save quote"}>{savedQuotes.includes(quote.line)?<BookmarkCheck size={19}/>:<Bookmark size={19}/>}</button></div>
    </div>
    <div className="animeQuoteControls"><button onClick={()=>moveQuote(-1)}><ChevronLeft size={17}/> Previous</button><span>{savedQuotes.length} saved</span><button onClick={()=>moveQuote(1)}>Next quote <ChevronRight size={17}/></button></div>
-   <p className="animeQuoteFoot">20 quote cards each day: 10 of the original scenic wisdom cards plus 10 character-inspired cards featuring characters from popular anime. The writing is original, not copied episode dialogue. Save your favourites.</p>
+   <p className="animeQuoteFoot">30 quote cards each day: 10 original scenic wisdom cards plus 20 character-inspired cards featuring characters from popular anime. The writing is original, not copied episode dialogue. Save your favourites.</p>
   </section> : <>
   <div className="wisdomProgress"><i><span style={{width:(done.length*10)+"%"}}/></i></div>
   <article className="wisdomVertical" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.touchX=String(e.touches[0].clientX);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.touchX||0),diff=e.changedTouches[0].clientX-start;if(Math.abs(diff)>45)move(diff<0?1:-1);}}>
