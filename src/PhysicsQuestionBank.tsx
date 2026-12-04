@@ -637,7 +637,8 @@ const questions: Item[] = [
   {id:525,chapter:"Experimental Skills",topic:"Graph, slope and practical observations",priority:"Medium",level:"Moderate",prompt:"The slope of a position-time graph at a particular instant gives:",options:["Average speed","Instantaneous velocity","Acceleration","Displacement"],answer:1,solution:"The tangent slope to a position-time curve at an instant is instantaneous velocity.",tip:"A secant slope gives average velocity over an interval."},
   {id:526,chapter:"Experimental Skills",topic:"Graph, slope and practical observations",priority:"Medium",level:"Moderate",prompt:"A graph of current I against voltage V for an ohmic resistor has slope:",options:["R","1/R","VI","R²"],answer:1,solution:"I = V/R, so slope ΔI/ΔV = 1/R, the conductance.",tip:"The slope depends on which variable is on the vertical axis."},
   {id:527,chapter:"Experimental Skills",topic:"Graph, slope and practical observations",priority:"Medium",level:"Moderate",prompt:"A straight-line graph of y against x has equation y = 3x + 2. Its slope and y-intercept are:",options:["2 and 3","3 and 2","3 and −2","−3 and 2"],answer:1,solution:"Comparing y = mx + c gives slope m = 3 and y-intercept c = 2.",tip:"Read slope from the coefficient of x and intercept from the constant term."}
-
+,
+  { id: 528, chapter: "Properties of Solids and Fluids", topic: "Elasticity and stress-strain", priority: "High", level: "Moderate", prompt: "A material has Young's modulus 2.0×10¹¹ Pa. If it is subjected to a tensile stress of 6.0×10⁷ Pa within the elastic limit, the longitudinal strain is:", options: ["3.0×10⁻⁴", "3.0×10⁻³", "1.2×10⁴", "1.2×10⁻⁴"], answer: 0, solution: "Young's modulus Y = stress/strain. Therefore strain = stress/Y = (6.0×10⁷)/(2.0×10¹¹) = 3.0×10⁻⁴.", tip: "Strain is dimensionless; check the powers of ten when dividing stress by Young's modulus." },
 ];
 
 const quickPriorityChapters = new Set([
@@ -684,7 +685,7 @@ const repeatedConcepts2026 = [
   { name: "Projectile Motion", count: 6 },
   { name: "Parallel Grouping of Resistance", count: 5 },
   { name: "Einstein Photoelectric Equation", count: 5 },
-  { id: 528, chapter: "Properties of Solids and Fluids", topic: "Elasticity and stress-strain", priority: "High", level: "Moderate", prompt: "A material has Young's modulus 2.0×10¹¹ Pa. If it is subjected to a tensile stress of 6.0×10⁷ Pa within the elastic limit, the longitudinal strain is:", options: ["3.0×10⁻⁴", "3.0×10⁻³", "1.2×10⁴", "1.2×10⁻⁴"], answer: 0, solution: "Young's modulus Y = stress/strain. Therefore strain = stress/Y = (6.0×10⁷)/(2.0×10¹¹) = 3.0×10⁻⁴.", tip: "Strain is dimensionless; check the powers of ten when dividing stress by Young's modulus." },
+
 
 ];
 
