@@ -550,3 +550,33 @@ footer{border-top:1px solid var(--border)}
 .hourlyQuotesPanel small{font-size:11px;line-height:1.5;color:var(--muted,#60768a)}
 .hourlyQuotesMessage{display:flex;gap:6px;align-items:flex-start;font-size:12px;line-height:1.4;color:#18845a}
 @media(max-width:480px){.hourlyQuotesTrigger{padding:0 9px;font-size:11px;gap:5px}.hourlyQuotesPanel{right:-52px}}
+
+
+/* Instagram-inspired, vertical Anime Wisdom reel */
+.animeWisdom{max-width:560px;margin:0 auto;touch-action:pan-y}
+.animeReelProgress{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;margin:2px 2px 9px}
+.animeReelProgress button{height:4px;min-width:0;padding:0;border:0;border-radius:10px;background:#a8bacb66}
+.animeReelProgress button.watched,.animeReelProgress button.current{background:linear-gradient(90deg,#3ba8df,#a4e7f3)}
+.animeReelProgress button.current{box-shadow:0 0 8px #56c8edaa}
+.animeQuoteScene{height:min(76svh,780px);min-height:570px;border-radius:22px;overflow:hidden}
+.animeQuoteContent{margin-top:clamp(90px,18vh,190px)}
+.animeQuoteContent h3{font-size:clamp(29px,7.5vw,44px);line-height:1.13}
+.animeReelPrev,.animeReelNext{position:absolute;top:25%;bottom:22%;width:18%;border:0;background:transparent;opacity:0;z-index:1}
+.animeReelPrev{left:0}.animeReelNext{right:0}
+.animeQuoteBottom,.animeQuoteTop,.animeQuoteContent{z-index:2}
+.animeQuoteControls{justify-content:space-between}
+.animeQuoteControls span{font-size:10px;text-align:center}
+.animeQuoteScene.series-attack-on-titan{background-color:#607d88;background-blend-mode:normal}
+.animeQuoteScene.series-naruto{background-color:#e99b56;background-blend-mode:soft-light}
+.animeQuoteScene.series-one-piece{background-color:#42b8df;background-blend-mode:soft-light}
+.animeQuoteScene.series-demon-slayer{background-color:#a56ca5;background-blend-mode:soft-light}
+.animeQuoteScene.series-jujutsu-kaisen{background-color:#6557b8;background-blend-mode:soft-light}
+.animeQuoteScene.series-haikyuu{background-color:#eaa64d;background-blend-mode:soft-light}
+.animeQuoteScene.series-dragon-ball{background-color:#e87b36;background-blend-mode:soft-light}
+.animeQuoteScene.series-my-hero-academia{background-color:#50a68a;background-blend-mode:soft-light}
+.animeQuoteScene.series-hunter-hunter{background-color:#5f9a70;background-blend-mode:soft-light}
+.animeQuoteScene.series-frieren-beyond-journeys-end{background-color:#92a7df;background-blend-mode:soft-light}
+.animeQuoteScene.series-bleach{background-color:#7373a7;background-blend-mode:soft-light}
+.animeQuoteScene.series-death-note{background-color:#41465f;background-blend-mode:soft-light}
+@media(max-width:480px){.animeQuoteScene{height:72svh;min-height:520px;border-radius:19px}.animeQuoteContent{margin-top:clamp(85px,16vh,150px)}.animeQuoteControls button{padding:9px 8px}}
+@media(prefers-reduced-motion:reduce){.animeReelProgress button{transition:none}}
