@@ -117,6 +117,55 @@ const animeQuotes: AnimeQuote[] = [
 {line:"Keep becoming someone your younger self would feel safe with.",note:"Let your progress include patience, honesty and kindness.",scene:"The last light of day",mood:"dawn"}
 ];
 
+
+type CharacterQuote = AnimeQuote & { character:string; series:string };
+const characterQuotes: CharacterQuote[] = [
+{character:"Eren Yeager",series:"Attack on Titan",line:"Freedom asks you to understand the weight of your choices.",note:"Think beyond the first impulse; choices affect other people too.",scene:"Wings of freedom",mood:"night"},
+{character:"Mikasa Ackerman",series:"Attack on Titan",line:"Protect what matters, but remember to protect your own future too.",note:"Care and courage work best with balance and clear judgement.",scene:"A promise kept",mood:"dawn"},
+{character:"Armin Arlert",series:"Attack on Titan",line:"A curious mind can find a door where fear sees a wall.",note:"Ask questions, gather evidence and consider another point of view.",scene:"The map room",mood:"blue"},
+{character:"Levi Ackerman",series:"Attack on Titan",line:"When the moment comes, make the best choice with what you know.",note:"You cannot control every outcome, but you can prepare thoughtfully.",scene:"Quiet resolve",mood:"rain"},
+{character:"Erwin Smith",series:"Attack on Titan",line:"A meaningful goal is built from many difficult, deliberate steps.",note:"Break a large ambition into actions you can take today.",scene:"The long horizon",mood:"gold"},
+{character:"Hange Zoë",series:"Attack on Titan",line:"Stay curious enough to question what everyone assumes.",note:"Curiosity and careful testing help turn uncertainty into learning.",scene:"The experiment room",mood:"blue"},
+{character:"Jean Kirstein",series:"Attack on Titan",line:"You can grow into responsibility before you feel fully ready.",note:"Start with one useful contribution and learn as you go.",scene:"First light",mood:"dawn"},
+{character:"Sasha Blouse",series:"Attack on Titan",line:"Make space for small joys while working toward big goals.",note:"A good life needs more than achievement; notice the good around you.",scene:"The warm kitchen",mood:"gold"},
+{character:"Historia Reiss",series:"Attack on Titan",line:"Your identity is not limited to the role others chose for you.",note:"Reflect on your values and make choices that are genuinely yours.",scene:"The open field",mood:"dawn"},
+{character:"Reiner Braun",series:"Attack on Titan",line:"Strength includes admitting when you need help or a new plan.",note:"Honest reflection is a better starting point than pretending.",scene:"After the storm",mood:"rain"},
+{character:"Annie Leonhart",series:"Attack on Titan",line:"Quiet persistence can carry you through a long season of practice.",note:"Small repeated efforts build skill more reliably than sudden bursts.",scene:"The training ground",mood:"blue"},
+{character:"Connie Springer",series:"Attack on Titan",line:"Do not underestimate the value of showing up for your team.",note:"Reliability is a skill: communicate, contribute and follow through.",scene:"Together on the road",mood:"gold"},
+{character:"Naruto Uzumaki",series:"Naruto",line:"A setback can become a reason to learn, not a reason to quit.",note:"Review what happened and choose one thing to improve next time.",scene:"The village at sunrise",mood:"dawn"},
+{character:"Sasuke Uchiha",series:"Naruto",line:"Focus is powerful when it is guided by a clear purpose.",note:"Decide what matters before giving your attention away.",scene:"The quiet path",mood:"night"},
+{character:"Itachi Uchiha",series:"Naruto",line:"Look beyond what is visible before deciding what is true.",note:"Context matters; seek evidence before reaching a conclusion.",scene:"The moonlit leaves",mood:"night"},
+{character:"Kakashi Hatake",series:"Naruto",line:"A strong team makes room for trust, learning and different strengths.",note:"Ask for help when needed and share what you know.",scene:"The practice field",mood:"blue"},
+{character:"Shikamaru Nara",series:"Naruto",line:"A calm plan can save energy for the decisions that matter.",note:"Prioritise, simplify and avoid making every task urgent.",scene:"Cloud watching",mood:"gold"},
+{character:"Hinata Hyuga",series:"Naruto",line:"Confidence can grow quietly each time you try again.",note:"Notice your progress instead of waiting to feel fearless.",scene:"The morning practice",mood:"dawn"},
+{character:"Monkey D. Luffy",series:"One Piece",line:"Keep your sense of wonder while you work toward a far horizon.",note:"Big goals feel more possible when curiosity stays alive.",scene:"Beyond the sea",mood:"blue"},
+{character:"Roronoa Zoro",series:"One Piece",line:"Mastery is built by returning to the basics with patience.",note:"Repeat fundamentals and measure progress honestly.",scene:"The training deck",mood:"gold"},
+{character:"Nami",series:"One Piece",line:"Know your resources and make a thoughtful plan for the journey.",note:"Budgeting time and money gives you more choices later.",scene:"The navigator's chart",mood:"dawn"},
+{character:"Sanji",series:"One Piece",line:"Skill means more when it is used with care for others.",note:"Let competence and kindness strengthen each other.",scene:"The galley lights",mood:"gold"},
+{character:"Nico Robin",series:"One Piece",line:"Learning history helps you understand the world you live in.",note:"Read widely, check sources and stay open to new evidence.",scene:"The old library",mood:"night"},
+{character:"Tony Tony Chopper",series:"One Piece",line:"Asking questions is part of becoming better at helping.",note:"Curiosity and reliable knowledge matter more than pretending to know.",scene:"The little clinic",mood:"blue"},
+{character:"Tanjiro Kamado",series:"Demon Slayer",line:"Gentleness and determination can exist in the same person.",note:"Be firm about your goals without being harsh to yourself or others.",scene:"The wisteria path",mood:"dawn"},
+{character:"Nezuko Kamado",series:"Demon Slayer",line:"Your actions can show care even when words are difficult.",note:"Small thoughtful choices can make others feel supported.",scene:"Lanterns in the evening",mood:"gold"},
+{character:"Zenitsu Agatsuma",series:"Demon Slayer",line:"You can take a useful step even while feeling uncertain.",note:"Courage is often action taken with nerves still present.",scene:"Thunder after rain",mood:"night"},
+{character:"Inosuke Hashibira",series:"Demon Slayer",line:"Energy becomes progress when you pair it with learning.",note:"Pause, observe and adjust instead of relying only on force.",scene:"The mountain trail",mood:"blue"},
+{character:"Satoru Gojo",series:"Jujutsu Kaisen",line:"Confidence works best when it keeps making room for growth.",note:"Stay capable of learning, even when you are good at something.",scene:"The bright city",mood:"blue"},
+{character:"Yuji Itadori",series:"Jujutsu Kaisen",line:"How you treat people is part of the legacy you leave.",note:"Choose empathy and responsibility in everyday decisions.",scene:"The school courtyard",mood:"dawn"},
+{character:"Megumi Fushiguro",series:"Jujutsu Kaisen",line:"Think carefully about what deserves your effort and loyalty.",note:"Spend energy according to your values, not outside pressure.",scene:"The shadow garden",mood:"night"},
+{character:"Nobara Kugisaki",series:"Jujutsu Kaisen",line:"You can respect others without shrinking who you are.",note:"Healthy confidence includes self-respect and respect for others.",scene:"The city crossing",mood:"gold"},
+{character:"Shoyo Hinata",series:"Haikyuu!!",line:"A small start can still lead to a remarkable skill.",note:"Practise the basics and let progress accumulate.",scene:"The gym at sunrise",mood:"dawn"},
+{character:"Tobio Kageyama",series:"Haikyuu!!",line:"Talent improves when you learn to work with other people.",note:"Listen, adapt and make teamwork part of your skill.",scene:"The open court",mood:"blue"},
+{character:"Kei Tsukishima",series:"Haikyuu!!",line:"You do not need to love every step to do it well.",note:"Consistency can carry you through tasks that feel difficult.",scene:"The late practice",mood:"night"},
+{character:"Koshi Sugawara",series:"Haikyuu!!",line:"Support can be a strength, not a lesser role.",note:"Teams need encouragers, organisers and quiet problem-solvers too.",scene:"The team bench",mood:"gold"},
+{character:"Son Goku",series:"Dragon Ball",line:"Stay willing to learn from people who challenge your limits.",note:"Treat feedback as a chance to improve, not a threat.",scene:"The mountain summit",mood:"dawn"},
+{character:"Vegeta",series:"Dragon Ball",line:"Compete with yesterday's habits, not someone else's highlight reel.",note:"Track your own effort and choose realistic improvements.",scene:"The training chamber",mood:"night"},
+{character:"Izuku Midoriya",series:"My Hero Academia",line:"Preparation turns good intentions into useful action.",note:"Study the problem, practise the skill and ask for feedback.",scene:"The notebook desk",mood:"blue"},
+{character:"Shoto Todoroki",series:"My Hero Academia",line:"Your past can inform you without deciding your whole future.",note:"You can learn from where you came from and still choose your path.",scene:"The winter-to-spring sky",mood:"dawn"},
+{character:"Killua Zoldyck",series:"Hunter × Hunter",line:"Choose friends and goals that let you grow with honesty.",note:"Trust, boundaries and good judgement all matter.",scene:"The starlit road",mood:"night"},
+{character:"Gon Freecss",series:"Hunter × Hunter",line:"Let curiosity lead you to experiences that teach you something.",note:"Explore thoughtfully and stay aware of your limits.",scene:"The green horizon",mood:"blue"},
+{character:"Frieren",series:"Frieren: Beyond Journey's End",line:"Time gives ordinary moments meaning; notice them while they are here.",note:"Make room for relationships and small experiences, not only milestones.",scene:"The long golden road",mood:"gold"},
+{character:"Fern",series:"Frieren: Beyond Journey's End",line:"Quiet routines can make room for steady, dependable progress.",note:"Simple habits reduce the effort needed to begin.",scene:"The morning window",mood:"dawn"}
+];
+
 function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function dayNumber(){const d=new Date();return Math.floor((d.getTime()-new Date(d.getFullYear(),0,0).getTime())/86400000);}
 export default function DailyWisdom(){
@@ -130,9 +179,9 @@ export default function DailyWisdom(){
  const [done,setDone]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("jee-vault-wisdom-done-"+key)||"[]");}catch{return[];}});
  const toggle=(value:string,list:string[],setter:(v:string[])=>void,storage:string)=>{const next=list.includes(value)?list.filter(x=>x!==value):[...list,value];setter(next);localStorage.setItem(storage,JSON.stringify(next));};
  const animeInspirations=["One Piece · adventure","Naruto · perseverance","Demon Slayer · family and courage","Jujutsu Kaisen · responsibility","Haikyuu!! · teamwork","My Hero Academia · growth","Attack on Titan · freedom and choices","Dragon Ball · steady improvement","Fullmetal Alchemist · consequences","Death Note · ethics and choices","Spy x Family · trust","Frieren · time and memory","Hunter × Hunter · curiosity","Bleach · identity","Slam Dunk · practice","Your Name · connection","A Silent Voice · empathy","Mob Psycho 100 · self-control","Vinland Saga · peace","Dr. Stone · curiosity"];
- const dailyQuotes=useMemo(()=>Array.from({length:20},(_,i)=>animeQuotes[(dayNumber()*7+i)%animeQuotes.length]),[key]);
+ const dailyQuotes=useMemo(()=>{const shift=dayNumber();const scenic=Array.from({length:10},(_,i)=>({...animeQuotes[(shift+i)%animeQuotes.length],character:"",series:""}));const characters=Array.from({length:10},(_,i)=>characterQuotes[(shift*3+i)%characterQuotes.length]);return [...scenic,...characters];},[key]);
  const quote=dailyQuotes[quoteIndex%dailyQuotes.length];
- const inspiration=animeInspirations[quoteIndex%animeInspirations.length];
+ const inspiration=quote.character?quote.series:animeInspirations[quoteIndex%animeInspirations.length];
  const toggleQuote=()=>{const next=savedQuotes.includes(quote.line)?savedQuotes.filter(x=>x!==quote.line):[...savedQuotes,quote.line];setSavedQuotes(next);localStorage.setItem("jee-vault-anime-saved",JSON.stringify(next));};
  const moveQuote=(delta:number)=>setQuoteIndex(current=>(current+delta+dailyQuotes.length)%dailyQuotes.length);
  const lesson=lessons[index];
@@ -148,11 +197,11 @@ export default function DailyWisdom(){
     <div className="animeSkyGlow"/><div className="animeMoon"/><div className="animeCloud animeCloudOne"/><div className="animeCloud animeCloudTwo"/>
     <div className="animeHorizon"/><div className="animeHill animeHillBack"/><div className="animeHill animeHillFront"/>
     <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(quoteIndex+1).padStart(2,"0")} / 20</span></div>
-    <div className="animeQuoteContent"><span className="animeSceneTag">{quote.scene}</span><span className="animeInspirationTag">{inspiration}</span><h3>“{quote.line}”</h3><p>{quote.note}</p></div>
+    <div className="animeQuoteContent"><span className="animeSceneTag">{quote.scene}</span><span className="animeInspirationTag">{inspiration}</span>{quote.character&&<span className="animeCharacterTag">✦ {quote.character}</span>}<h3>“{quote.line}”</h3><p>{quote.note}</p></div>
     <div className="animeQuoteBottom"><span>AN ORIGINAL VAULT QUOTE</span><button onClick={toggleQuote} aria-label={savedQuotes.includes(quote.line)?"Remove saved quote":"Save quote"}>{savedQuotes.includes(quote.line)?<BookmarkCheck size={19}/>:<Bookmark size={19}/>}</button></div>
    </div>
    <div className="animeQuoteControls"><button onClick={()=>moveQuote(-1)}><ChevronLeft size={17}/> Previous</button><span>{savedQuotes.length} saved</span><button onClick={()=>moveQuote(1)}>Next quote <ChevronRight size={17}/></button></div>
-   <p className="animeQuoteFoot">20 short original anime-inspired quote cards each day, drawing on themes across popular series. No copied dialogue or character artwork. Save the lines you want to revisit.</p>
+   <p className="animeQuoteFoot">20 quote cards each day: 10 of the original scenic wisdom cards plus 10 character-inspired cards featuring characters from popular anime. The writing is original, not copied episode dialogue. Save your favourites.</p>
   </section> : <>
   <div className="wisdomProgress"><i><span style={{width:(done.length*10)+"%"}}/></i></div>
   <article className="wisdomVertical" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.touchX=String(e.touches[0].clientX);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.touchX||0),diff=e.changedTouches[0].clientX-start;if(Math.abs(diff)>45)move(diff<0?1:-1);}}>
