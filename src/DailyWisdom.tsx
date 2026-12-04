@@ -82,19 +82,68 @@ const neuroscienceFacts = [
 "Scientific understanding of the brain changes as new methods and evidence emerge; a single brain scan rarely explains a person's thoughts or personality."
 ];
 
-function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+
+type AnimeQuote = { line:string; note:string; scene:string; mood:string };
+const animeQuotes: AnimeQuote[] = [
+{line:"You do not need to become fearless. You only need to take the next honest step.",note:"Courage can be quiet. Begin while the doubt is still there.",scene:"Before the first train",mood:"dawn"},
+{line:"A slow chapter is still part of the story.",note:"Progress is not measured by how fast someone else moves.",scene:"The long way home",mood:"blue"},
+{line:"Even the night sky is made of distant lights.",note:"Small efforts matter, even when the result is not visible yet.",scene:"A sky full of stars",mood:"night"},
+{line:"Do not let one difficult day write your whole identity.",note:"A hard moment is an event, not your entire story.",scene:"Rain on the window",mood:"rain"},
+{line:"Your future is built in ordinary minutes.",note:"A little practice, repeated with care, becomes meaningful over time.",scene:"The quiet library",mood:"gold"},
+{line:"You can change direction without calling the journey a failure.",note:"Learning something new can make a different path the wiser one.",scene:"The crossroads",mood:"dawn"},
+{line:"Some victories are simply keeping a promise to yourself.",note:"Quiet consistency deserves recognition too.",scene:"The empty sports field",mood:"blue"},
+{line:"Do not race someone whose road you cannot see.",note:"People have different starting points, support and challenges.",scene:"Clouds over the city",mood:"night"},
+{line:"A closed door can teach you what to build next.",note:"Disappointment can become information for your next attempt.",scene:"The old station",mood:"rain"},
+{line:"Let curiosity be louder than the fear of looking new.",note:"Every expert once had a first question.",scene:"The rooftop observatory",mood:"gold"},
+{line:"You are allowed to begin again with better knowledge.",note:"A reset is not wasted when you carry the lesson forward.",scene:"Morning after rain",mood:"dawn"},
+{line:"Protect the dream, but respect the daily work it asks of you.",note:"Ambition becomes useful when it has a practical next step.",scene:"The workshop lights",mood:"blue"},
+{line:"Not every quiet season is an empty season.",note:"Some growth happens before anyone else can notice it.",scene:"Winter garden",mood:"night"},
+{line:"Be proud of the questions that make you think deeper.",note:"Good questions are often the beginning of real understanding.",scene:"The classroom at dusk",mood:"gold"},
+{line:"You can be kind and still have boundaries.",note:"Respect includes how you treat yourself and your time.",scene:"The lantern street",mood:"rain"},
+{line:"A plan is a compass, not a cage.",note:"Adjust it when evidence, priorities or circumstances change.",scene:"The mountain pass",mood:"dawn"},
+{line:"Your attention is a small light. Choose where to point it.",note:"Give important things a fair chance by reducing needless distractions.",scene:"City lights below",mood:"blue"},
+{line:"The strongest comeback begins with an honest review.",note:"Notice what worked, what did not and what you can change.",scene:"The practice room",mood:"gold"},
+{line:"You do not have to explain every step to people who are not walking it.",note:"Listen to useful feedback, but keep ownership of your choices.",scene:"A quiet bridge",mood:"night"},
+{line:"Make room for wonder; the world is bigger than today's worry.",note:"Learning beyond your routine can open unexpected doors.",scene:"The ocean horizon",mood:"dawn"},
+{line:"Discipline is remembering what matters when the mood changes.",note:"Make the useful action small enough to repeat.",scene:"The early train",mood:"blue"},
+{line:"A mistake is a map of where your method needs work.",note:"Study the process instead of turning one result into a label.",scene:"The notebook desk",mood:"gold"},
+{line:"Do not confuse being busy with moving forward.",note:"Choose one meaningful task and finish it with care.",scene:"The station clock",mood:"rain"},
+{line:"You can admire someone else's light without dimming your own.",note:"Inspiration does not need to become comparison.",scene:"Festival lanterns",mood:"night"},
+{line:"Rest is not leaving the journey; it is caring for the traveller.",note:"Recovery helps make effort sustainable.",scene:"The lakeside evening",mood:"blue"},
+{line:"The next version of you is shaped by what you practise today.",note:"Choose a small action that matches the person you hope to become.",scene:"Sunrise on the stairs",mood:"dawn"},
+{line:"Be patient with the parts of life that take practice.",note:"Skill, trust and understanding are built through repeated effort.",scene:"The old dojo",mood:"gold"},
+{line:"A meaningful life is made of more than one achievement.",note:"Make space for health, relationships, curiosity and joy too.",scene:"The summer festival",mood:"rain"},
+{line:"When the path feels unclear, make the next step clear.",note:"You do not need the whole map to take a sensible first step.",scene:"The glowing footpath",mood:"night"},
+{line:"Keep becoming someone your younger self would feel safe with.",note:"Let your progress include patience, honesty and kindness.",scene:"The last light of day",mood:"dawn"}
+];
+\nfunction todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function dayNumber(){const d=new Date();return Math.floor((d.getTime()-new Date(d.getFullYear(),0,0).getTime())/86400000);}
 export default function DailyWisdom(){
  const key=todayKey(), day=(dayNumber()-1)%themes.length, theme=themes[day];
  const lessons=useMemo(()=>lenses.map((lens,i)=>{const brain=lens.category==="Discover Neuroscience";return ({ ...lens, title:brain?"Discover Neuroscience — "+lens.angle:theme.topic+" — "+lens.angle, hook:brain?"Your brain is a living network that keeps adapting.":theme.hook, idea:brain?"A small neuroscience insight: "+neuroscienceFacts[day]+ " Brain research is complex, so treat short facts as an introduction rather than a diagnosis or a complete explanation.":theme.principle+" "+lens.angle+" is one useful way to apply this idea.", example:brain?neuroscienceFacts[day]:lens.example+" "+theme.example, action:brain?"Reflect: where might this idea connect to learning, sleep or everyday behaviour?":lens.action+" "+theme.action});}),[day]);
- const [index,setIndex]=useState(0);
+ const [index,setIndex]=useState(0);\n const [view,setView]=useState<"lessons"|"anime">("lessons");\n const [quoteIndex,setQuoteIndex]=useState(dayNumber()%animeQuotes.length);\n const [savedQuotes,setSavedQuotes]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("jee-vault-anime-saved")||"[]");}catch{return[];}});
  const [saved,setSaved]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("jee-vault-wisdom-saved")||"[]");}catch{return[];}});
  const [done,setDone]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("jee-vault-wisdom-done-"+key)||"[]");}catch{return[];}});
  const toggle=(value:string,list:string[],setter:(v:string[])=>void,storage:string)=>{const next=list.includes(value)?list.filter(x=>x!==value):[...list,value];setter(next);localStorage.setItem(storage,JSON.stringify(next));};
- const lesson=lessons[index];
+ const quote=animeQuotes[quoteIndex];\n const toggleQuote=()=>{const next=savedQuotes.includes(quote.line)?savedQuotes.filter(x=>x!==quote.line):[...savedQuotes,quote.line];setSavedQuotes(next);localStorage.setItem("jee-vault-anime-saved",JSON.stringify(next));};\n const moveQuote=(delta:number)=>setQuoteIndex(current=>(current+delta+animeQuotes.length)%animeQuotes.length);\n const lesson=lessons[index];
  const move=(delta:number)=>setIndex(current=>Math.max(0,Math.min(lessons.length-1,current+delta)));
  return <section className="content wisdomPage">
   <div className="wisdomHeading"><span className="eyebrow">YOUR DAILY KNOWLEDGE DROP</span><h2>Daily Wisdom</h2><p>{key} · Day {day+1} of 30 · 10 short lessons</p><div className="wisdomCount"><b>{done.length}/10 learned</b><span>Lesson {index+1} of 10</span></div></div>
+  <div className="wisdomModeSwitch" role="tablist" aria-label="Wisdom sections">
+   <button role="tab" aria-selected={view==="lessons"} className={view==="lessons"?"active":""} onClick={()=>setView("lessons")}>Daily Lessons</button>
+   <button role="tab" aria-selected={view==="anime"} className={view==="anime"?"active":""} onClick={()=>setView("anime")}>✦ Anime Wisdom</button>
+  </div>
+  {view==="anime" ? <section className="animeWisdom">
+   <div className={"animeQuoteScene scene-"+quote.mood}>
+    <div className="animeSkyGlow"/><div className="animeMoon"/><div className="animeCloud animeCloudOne"/><div className="animeCloud animeCloudTwo"/>
+    <div className="animeHorizon"/><div className="animeHill animeHillBack"/><div className="animeHill animeHillFront"/>
+    <div className="animeQuoteTop"><span>✦ ANIME WISDOM</span><span>{String(quoteIndex+1).padStart(2,"0")} / 30</span></div>
+    <div className="animeQuoteContent"><span className="animeSceneTag">{quote.scene}</span><h3>“{quote.line}”</h3><p>{quote.note}</p></div>
+    <div className="animeQuoteBottom"><span>AN ORIGINAL VAULT QUOTE</span><button onClick={toggleQuote} aria-label={savedQuotes.includes(quote.line)?"Remove saved quote":"Save quote"}>{savedQuotes.includes(quote.line)?<BookmarkCheck size={19}/>:<Bookmark size={19}/>}</button></div>
+   </div>
+   <div className="animeQuoteControls"><button onClick={()=>moveQuote(-1)}><ChevronLeft size={17}/> Previous</button><span>{savedQuotes.length} saved</span><button onClick={()=>moveQuote(1)}>Next quote <ChevronRight size={17}/></button></div>
+   <p className="animeQuoteFoot">30 original anime-inspired thoughts. No copied anime dialogue or characters. New scene every day; save the lines you want to revisit.</p>
+  </section> : <>
   <div className="wisdomProgress"><i><span style={{width:(done.length*10)+"%"}}/></i></div>
   <article className="wisdomVertical" onTouchStart={e=>{(e.currentTarget as HTMLElement).dataset.touchX=String(e.touches[0].clientX);}} onTouchEnd={e=>{const start=Number((e.currentTarget as HTMLElement).dataset.touchX||0),diff=e.changedTouches[0].clientX-start;if(Math.abs(diff)>45)move(diff<0?1:-1);}}>
    <div className="wisdomVisual"><div className="wisdomVisualTop"><span><Sparkles size={14}/> DAILY WISDOM</span><span>{String(index+1).padStart(2,"0")} / 10</span></div><div className="wisdomVisualCore"><span className="wisdomPill">{lesson.category}</span><small>THE IDEA</small><h3>{lesson.hook}</h3><p>{theme.topic}</p></div><div className="wisdomVisualBottom"><span>30 DAYS · 300 LESSONS</span><button onClick={()=>toggle(lesson.title,saved,setSaved,"jee-vault-wisdom-saved")} aria-label={saved.includes(lesson.title)?"Unsave lesson":"Save lesson"}>{saved.includes(lesson.title)?<BookmarkCheck/>:<Bookmark/>}</button></div></div>
@@ -102,5 +151,6 @@ export default function DailyWisdom(){
   </article>
   <div className="wisdomNav"><button onClick={()=>move(-1)} disabled={index===0}><ChevronLeft size={17}/> Previous</button><div>{lessons.map((_,i)=><button key={i} className={index===i?"active":done.includes(lessons[i].title)?"learned":""} onClick={()=>setIndex(i)} aria-label={"Open lesson "+(i+1)}/>)}</div><button onClick={()=>move(1)} disabled={index===9}>Next <ChevronRight size={17}/></button></div>
   <p className="wisdomDisclaimer">Educational content, not personalised financial, medical or career advice. Important claims and decisions should be checked with reliable sources and trusted people. Lessons are stored locally on this device; the 30-day set repeats after day 30.</p>
+  </>}
  </section>;
 }
