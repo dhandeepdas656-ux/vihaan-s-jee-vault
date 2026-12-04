@@ -535,3 +535,18 @@ footer{border-top:1px solid var(--border)}
 .animeCharacterTag{display:inline-flex;align-items:center;margin:8px 0 0 5px;padding:7px 11px;border:1px solid #fff9;border-radius:999px;background:linear-gradient(120deg,#ffffff35,#9ee8ff35);box-shadow:0 4px 18px #071b3c30;color:#fff;font-size:10px;font-weight:900;letter-spacing:.35px;backdrop-filter:blur(8px)}
 .animeCharacterTag:before{content:"CHARACTER SPOTLIGHT";font-size:7px;letter-spacing:1px;opacity:.78;margin-right:7px}
 .animeQuoteContent .animeCharacterTag{display:flex;width:max-content;max-width:100%}
+
+
+.hourlyQuotes{position:relative;z-index:40}
+.hourlyQuotesTrigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 12px;border:1px solid var(--line,#d7e5ef);border-radius:14px;background:var(--surface,#fff);color:var(--text,#20354b);font-weight:750;font-size:12px;white-space:nowrap}
+.hourlyQuotesTrigger.isEnabled{background:linear-gradient(135deg,#e2f6ff,#edf9f1);border-color:#8bcfe7;color:#1679a7}
+.hourlyQuotesPanel{position:absolute;top:calc(100% + 10px);right:0;width:min(320px,calc(100vw - 32px));padding:16px;border:1px solid var(--line,#d7e5ef);border-radius:18px;background:var(--surface,#fff);color:var(--text,#20354b);box-shadow:0 16px 44px #10243b30;display:flex;flex-direction:column;gap:11px}
+.hourlyQuotesHeading{display:flex;align-items:center;justify-content:space-between}
+.hourlyQuotesHeading b{display:flex;align-items:center;gap:8px}
+.hourlyQuotesHeading button{border:0;background:transparent;color:inherit;padding:5px}
+.hourlyQuotesPanel p{margin:0;font-size:13px;line-height:1.5;color:var(--muted,#60768a)}
+.hourlyQuotesStatus{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted,#60768a)}
+.statusDot{width:8px;height:8px;border-radius:50%;background:#9aa8b5}.statusDot.active{background:#20a36b;box-shadow:0 0 0 4px #20a36b20}
+.hourlyQuotesPanel small{font-size:11px;line-height:1.5;color:var(--muted,#60768a)}
+.hourlyQuotesMessage{display:flex;gap:6px;align-items:flex-start;font-size:12px;line-height:1.4;color:#18845a}
+@media(max-width:480px){.hourlyQuotesTrigger{padding:0 9px;font-size:11px;gap:5px}.hourlyQuotesPanel{right:-52px}}
