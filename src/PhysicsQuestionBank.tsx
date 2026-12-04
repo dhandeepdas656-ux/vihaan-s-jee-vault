@@ -141,6 +141,18 @@ const recentAnalysis = [
   { chapter: "Magnetism and Matter", share: "0.9%", perPaper: "0.24", rank: 27 }
 ];
 
+
+const repeatedConcepts2026 = [
+  { name: "Logic Gates", count: 10 },
+  { name: "Hooke’s Law", count: 9 },
+  { name: "Lens Maker’s Formula", count: 9 },
+  { name: "Dimensions", count: 9 },
+  { name: "Adiabatic Process", count: 8 },
+  { name: "Projectile Motion", count: 6 },
+  { name: "Parallel Grouping of Resistance", count: 5 },
+  { name: "Einstein Photoelectric Equation", count: 5 }
+];
+
 export default function PhysicsQuestionBank() {
   const [chapter, setChapter] = useState("All chapters");
   const [topic, setTopic] = useState("All topics");
@@ -223,7 +235,8 @@ export default function PhysicsQuestionBank() {
         {recentAnalysis.slice(0,10).map(item => <div key={item.chapter}><b>#{item.rank} {item.chapter}</b><span>{item.share} of questions · {item.perPaper} per paper</span></div>)}
       </div>
       <details className="physicsAnalysisDetails"><summary>Show more chapter trends</summary><div className="physicsAnalysisGrid">{recentAnalysis.slice(10).map(item => <div key={item.chapter}><b>#{item.rank} {item.chapter}</b><span>{item.share} · {item.perPaper} per paper</span></div>)}</div></details>
-      <small>Source: Shiwam’s Classes counted 1,550 Physics questions from 58 shifts in 2024–26; chapter labels and grouping can vary by analysis provider. Historical frequency is not a prediction.</small>
+      <div className="physicsRepeated2026"><b>Repeated concepts reported in 2026</b><div>{repeatedConcepts2026.map(item => <span key={item.name}>{item.name}<strong>{item.count}×</strong></span>)}</div></div>
+      <small>Source: Shiwam’s Classes counted 1,550 Physics questions from 58 shifts in 2024–26. Repeated-concept counts are separately reported by Edurack for 2026. Chapter labels and grouping can vary by analysis provider. Historical frequency is not a prediction.</small>
     </section>
     <div className="physicsRouteSwitch">
       <div><b>Choose your practice route</b><span>{practiceRoute === "important" ? "Short-time route: recent high-frequency chapters first." : "Full route: questions from every mapped topic."}</span></div>
