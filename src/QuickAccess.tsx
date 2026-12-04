@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Atom, BookMarked, Calculator, ChevronRight, ExternalLink, FlaskConical, Heart, Menu, Search, X } from "lucide-react";
+import { ArrowLeft, Atom, BookMarked, Calculator, ChevronRight, ExternalLink, FlaskConical, Heart, Menu, Search, X, Sparkles } from "lucide-react";
 import { shortNoteResources, type NotesSubject } from "./shortNotes";
 import type { Subject } from "./db";
 
 type QuickAccessProps = {
   onSelectSubject: (subject: Subject) => void;
   onOpenShortNotes: () => void;
+  onOpenWisdom: () => void;
   openNotesRequest?: number;
 };
 
@@ -17,7 +18,7 @@ const subjects: { id: NotesSubject; label: string; hint: string; icon: typeof At
 
 const favoriteKey = "jee-vault-short-note-favorites-v1";
 
-export default function QuickAccess({ onSelectSubject, onOpenShortNotes, openNotesRequest = 0 }: QuickAccessProps) {
+export default function QuickAccess({ onSelectSubject, onOpenShortNotes, onOpenWisdom, openNotesRequest = 0 }: QuickAccessProps) {
   const [open, setOpen] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
   const [activeSubject, setActiveSubject] = useState<NotesSubject>("Physics");
@@ -104,6 +105,7 @@ export default function QuickAccess({ onSelectSubject, onOpenShortNotes, openNot
             <button type="button" onClick={() => { onSelectSubject("Mathematics"); closeMenu(); }}><span className="quickMenuIcon"><Calculator size={19}/></span><span><b>Mathematics</b><small>Open your Maths library</small></span><ChevronRight size={18}/></button>
           </div>
           <button className="quickShortNotesCta" type="button" onClick={() => { closeMenu(); onOpenShortNotes(); }}><span className="quickMenuIcon"><BookMarked size={20}/></span><span><b>JEE Short Notes</b><small>97 chapter notes + formula sheets</small></span><ChevronRight size={19}/></button>
+          <button className="quickShortNotesCta" type="button" onClick={() => { closeMenu(); onOpenWisdom(); }}><span className="quickMenuIcon"><Sparkles size={20}/></span><span><b>Daily Wisdom</b><small>Neuroscience, psychology, money and more</small></span><ChevronRight size={19}/></button>
           <div className="quickMenuFooter">Your uploaded PDFs and saved library materials stay on this device.</div>
         </>}
       </aside>
