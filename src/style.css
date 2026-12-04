@@ -507,3 +507,21 @@ footer{border-top:1px solid var(--border)}
 .animeQuoteControls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.animeQuoteControls button{display:flex;align-items:center;gap:4px;padding:10px 11px;border:1px solid var(--border);border-radius:11px;background:var(--panel);color:var(--text);font-size:10px;font-weight:800}.animeQuoteControls span{font-size:10px;color:var(--muted)}
 .animeQuoteFoot{margin:12px 2px 0;color:var(--muted);font-size:10px;line-height:1.6}
 @media(max-width:390px){.animeQuoteScene{min-height:530px;padding:16px}.animeQuoteContent{margin-top:95px}.animeQuoteContent h3{font-size:29px}.animeQuoteBottom{left:16px;right:16px}}
+
+
+/* Bright animated arrival effects for the Daily Wisdom page, not the menu button */
+.animeWisdom{animation:wisdomPageArrival .65s cubic-bezier(.2,.8,.2,1) both}
+.animeQuoteScene{animation:animeSceneFloat 8s ease-in-out infinite alternate,animeSceneReveal .8s cubic-bezier(.16,1,.3,1) both;background-size:160% 160%;position:relative}
+.animeQuoteScene:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.55;background:radial-gradient(circle at 15% 18%,#fff9 0 2px,transparent 4px),radial-gradient(circle at 78% 34%,#fff8 0 2px,transparent 4px),radial-gradient(circle at 44% 62%,#fff7 0 1.5px,transparent 4px),radial-gradient(circle at 88% 76%,#fff8 0 2px,transparent 4px);background-size:170px 190px,230px 210px,190px 230px,260px 200px;animation:animeSparkleDrift 12s linear infinite}
+.animeMoon{animation:moonGlow 4s ease-in-out infinite alternate}
+.animeCloudOne{animation:cloudDrift 19s ease-in-out infinite alternate}.animeCloudTwo{animation:cloudDrift 25s ease-in-out infinite alternate-reverse}
+.animeQuoteContent{animation:quoteRise .8s .12s both}
+.animeInspirationTag{display:inline-flex;margin:8px 0 0 5px;padding:6px 9px;border:1px solid #ffffff55;border-radius:99px;background:#ffffff25;font-size:9px;font-weight:800;color:#fff}
+@keyframes wisdomPageArrival{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes animeSceneReveal{from{opacity:.5;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
+@keyframes animeSceneFloat{from{background-position:0% 40%}to{background-position:100% 60%}}
+@keyframes animeSparkleDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-18px,-24px,0)}}
+@keyframes moonGlow{from{box-shadow:0 0 24px #fff7}to{box-shadow:0 0 58px #fff9,0 0 90px #b9efff55}}
+@keyframes cloudDrift{from{translate:-8px 0}to{translate:24px 5px}}
+@keyframes quoteRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.animeWisdom,.animeQuoteScene,.animeQuoteScene:after,.animeMoon,.animeCloudOne,.animeCloudTwo,.animeQuoteContent{animation:none!important}}
