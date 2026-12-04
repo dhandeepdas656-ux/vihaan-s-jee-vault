@@ -18,6 +18,9 @@ export default function PDFReader({ file, onClose }: Props) {
   const [bookmarks, setBookmarks] = useState<PageBookmark[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [useBrowserViewer, setUseBrowserViewer] = useState(false);
+  const browserPdfUrl = useMemo(() => URL.createObjectURL(new Blob([file.blob], { type: "application/pdf" })), [file.blob]);
+  useEffect(() => () => URL.revokeObjectURL(browserPdfUrl), [browserPdfUrl]);
 
   // Read the saved Blob directly into memory. This avoids mobile WebView/Chrome
   // failures when PDF.js is given a temporary blob: URL from IndexedDB.
@@ -25,6 +28,7 @@ export default function PDFReader({ file, onClose }: Props) {
     let cancelled = false;
     setLoading(true);
     setError("");
+    setUseBrowserViewer(false);
     setPdfData(null);
     setNumPages(0);
     file.blob.arrayBuffer().then(buffer => {
@@ -38,7 +42,8 @@ export default function PDFReader({ file, onClose }: Props) {
     }).catch(cause => {
       console.error("Could not read saved PDF Blob:", cause);
       if (!cancelled) {
-        setError("JEE Vault couldn't read this saved PDF from device storage. The saved file has not been deleted.");
+        setUseBrowserViewer(true);
+        setError("The built-in reader could not read this PDF. Trying your browser PDF viewer instead. The saved file has not been deleted.");
         setLoading(false);
       }
     });
@@ -112,7 +117,8 @@ export default function PDFReader({ file, onClose }: Props) {
     <div className="pdfCanvasArea">
       {loading && <p className="pdfHint">Opening PDF…</p>}
       {error && <p className="pdfError" role="alert">{error}</p>}
-      {pdfSource && <Document
+      {useBrowserViewer && <div className="pdfBrowserFallback"><iframe title="PDF preview" src={browserPdfUrl} /><a href={browserPdfUrl} target="_blank" rel="noopener noreferrer">Open PDF in browser</a><a href={browserPdfUrl} download={file.name}>Download original PDF</a></div>}
+      {pdfSource && !useBrowserViewer && <Document
         file={pdfSource}
         loading={null}
         onLoadSuccess={({ numPages: total }) => {
@@ -124,12 +130,14 @@ export default function PDFReader({ file, onClose }: Props) {
         onLoadError={(cause) => {
           console.error("PDF.js could not parse the saved file:", cause);
           setLoading(false);
-          setError(`PDF.js couldn't open this file: ${cause instanceof Error ? cause.message : String(cause)}`);
+          setUseBrowserViewer(true);
+          setError("The built-in reader could not open this PDF. Trying your browser PDF viewer instead.");
         }}
         onSourceError={(cause) => {
           console.error("PDF source error:", cause);
           setLoading(false);
-          setError("JEE Vault couldn't read the PDF data from device storage. Your saved file has not been deleted.");
+        setUseBrowserViewer(true);
+        setError("The built-in reader could not read this PDF. Trying your browser PDF viewer instead.");
         }}
       >
         {numPages > 0 && !error && <Page
