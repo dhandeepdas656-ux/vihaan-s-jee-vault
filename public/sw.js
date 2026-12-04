@@ -1,4 +1,4 @@
-const CACHE = "jee-vault-shell-v7";
+const CACHE = "jee-vault-shell-v8";
 const BASE_PATH = new URL(self.registration.scope).pathname;
 const BASE = BASE_PATH.endsWith("/") ? BASE_PATH : BASE_PATH + "/";
 const SHELL = [BASE, `${BASE}index.html`, `${BASE}manifest.webmanifest`];
