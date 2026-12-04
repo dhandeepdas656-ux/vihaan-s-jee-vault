@@ -116,16 +116,23 @@ const animeQuotes: AnimeQuote[] = [
 {line:"When the path feels unclear, make the next step clear.",note:"You do not need the whole map to take a sensible first step.",scene:"The glowing footpath",mood:"night"},
 {line:"Keep becoming someone your younger self would feel safe with.",note:"Let your progress include patience, honesty and kindness.",scene:"The last light of day",mood:"dawn"}
 ];
-\nfunction todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function dayNumber(){const d=new Date();return Math.floor((d.getTime()-new Date(d.getFullYear(),0,0).getTime())/86400000);}
 export default function DailyWisdom(){
  const key=todayKey(), day=(dayNumber()-1)%themes.length, theme=themes[day];
  const lessons=useMemo(()=>lenses.map((lens,i)=>{const brain=lens.category==="Discover Neuroscience";return ({ ...lens, title:brain?"Discover Neuroscience — "+lens.angle:theme.topic+" — "+lens.angle, hook:brain?"Your brain is a living network that keeps adapting.":theme.hook, idea:brain?"A small neuroscience insight: "+neuroscienceFacts[day]+ " Brain research is complex, so treat short facts as an introduction rather than a diagnosis or a complete explanation.":theme.principle+" "+lens.angle+" is one useful way to apply this idea.", example:brain?neuroscienceFacts[day]:lens.example+" "+theme.example, action:brain?"Reflect: where might this idea connect to learning, sleep or everyday behaviour?":lens.action+" "+theme.action});}),[day]);
- const [index,setIndex]=useState(0);\n const [view,setView]=useState<"lessons"|"anime">("lessons");\n const [quoteIndex,setQuoteIndex]=useState(dayNumber()%animeQuotes.length);\n const [savedQuotes,setSavedQuotes]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("jee-vault-anime-saved")||"[]");}catch{return[];}});
+ const [index,setIndex]=useState(0);
+ const [view,setView]=useState<"lessons"|"anime">("lessons");
+ const [quoteIndex,setQuoteIndex]=useState(dayNumber()%animeQuotes.length);
+ const [savedQuotes,setSavedQuotes]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("jee-vault-anime-saved")||"[]");}catch{return[];}});
  const [saved,setSaved]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("jee-vault-wisdom-saved")||"[]");}catch{return[];}});
  const [done,setDone]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem("jee-vault-wisdom-done-"+key)||"[]");}catch{return[];}});
  const toggle=(value:string,list:string[],setter:(v:string[])=>void,storage:string)=>{const next=list.includes(value)?list.filter(x=>x!==value):[...list,value];setter(next);localStorage.setItem(storage,JSON.stringify(next));};
- const quote=animeQuotes[quoteIndex];\n const toggleQuote=()=>{const next=savedQuotes.includes(quote.line)?savedQuotes.filter(x=>x!==quote.line):[...savedQuotes,quote.line];setSavedQuotes(next);localStorage.setItem("jee-vault-anime-saved",JSON.stringify(next));};\n const moveQuote=(delta:number)=>setQuoteIndex(current=>(current+delta+animeQuotes.length)%animeQuotes.length);\n const lesson=lessons[index];
+ const quote=animeQuotes[quoteIndex];
+ const toggleQuote=()=>{const next=savedQuotes.includes(quote.line)?savedQuotes.filter(x=>x!==quote.line):[...savedQuotes,quote.line];setSavedQuotes(next);localStorage.setItem("jee-vault-anime-saved",JSON.stringify(next));};
+ const moveQuote=(delta:number)=>setQuoteIndex(current=>(current+delta+animeQuotes.length)%animeQuotes.length);
+ const lesson=lessons[index];
  const move=(delta:number)=>setIndex(current=>Math.max(0,Math.min(lessons.length-1,current+delta)));
  return <section className="content wisdomPage">
   <div className="wisdomHeading"><span className="eyebrow">YOUR DAILY KNOWLEDGE DROP</span><h2>Daily Wisdom</h2><p>{key} · Day {day+1} of 30 · 10 short lessons</p><div className="wisdomCount"><b>{done.length}/10 learned</b><span>Lesson {index+1} of 10</span></div></div>
