@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowLeft, Atom, BookMarked, Calculator, ChevronRight, ExternalLink, FlaskConical, Heart, Menu, Search, X, Sparkles } from "lucide-react";
 import { shortNoteResources, type NotesSubject } from "./shortNotes";
 import type { Subject } from "./db";
@@ -66,7 +67,7 @@ export default function QuickAccess({ onSelectSubject, onOpenShortNotes, onOpenW
     <button className="brandIcon quickAccessTrigger" type="button" aria-label="Open Quick Access menu" aria-expanded={open} onClick={() => setOpen(true)}>
       <Menu size={23} />
     </button>
-    {open && <div className="quickAccessBackdrop" onClick={closeMenu}>
+    {open && createPortal(<div className="quickAccessBackdrop" onClick={closeMenu}>
       <aside className="quickAccessDrawer" role="dialog" aria-modal="true" aria-label="Quick Access" onClick={(event) => event.stopPropagation()}>
         <div className="quickAccessHeader">
           <div className="quickAccessTitle"><span className="quickAccessLogo"><BookMarked size={19}/></span><div><b>Quick Access</b><small>YOUR JEE REVISION SPACE</small></div></div>
@@ -109,6 +110,6 @@ export default function QuickAccess({ onSelectSubject, onOpenShortNotes, onOpenW
           <div className="quickMenuFooter">Your uploaded PDFs and saved library materials stay on this device.</div>
         </>}
       </aside>
-    </div>}
+    </div>, document.body)}
   </>;
 }
