@@ -106,6 +106,41 @@ const questions: Item[] = [
 
 ];
 
+
+const quickPriorityChapters = new Set([
+  "Ray Optics", "Current Electricity", "Rotational Motion", "Units and Measurements",
+  "Properties of Solids and Fluids", "Kinematics", "Moving Charges and Magnetism",
+  "Electrostatics", "Laws of Motion", "Wave Optics"
+]);
+
+// Historical paper analysis: 2024–26 share and average questions per paper.
+// Chapter labels are aligned to the closest chapter names used in this practice bank.
+const recentAnalysis = [
+  { chapter: "Ray Optics", share: "6.4%", perPaper: "1.71", rank: 1 },
+  { chapter: "Current Electricity", share: "6.3%", perPaper: "1.69", rank: 2 },
+  { chapter: "Rotational Motion", share: "6.1%", perPaper: "1.64", rank: 3 },
+  { chapter: "Units and Measurements", share: "6.1%", perPaper: "1.64", rank: 4 },
+  { chapter: "Properties of Solids and Fluids", share: "5.1%", perPaper: "1.36", rank: 5 },
+  { chapter: "Kinematics", share: "4.8%", perPaper: "1.28", rank: 6 },
+  { chapter: "Moving Charges and Magnetism", share: "4.8%", perPaper: "1.28", rank: 7 },
+  { chapter: "Electrostatics", share: "4.6%", perPaper: "1.22", rank: 8 },
+  { chapter: "Laws of Motion", share: "4.5%", perPaper: "1.21", rank: 9 },
+  { chapter: "Wave Optics", share: "4.3%", perPaper: "1.14", rank: 10 },
+  { chapter: "Thermodynamics", share: "3.5%", perPaper: "0.95", rank: 14 },
+  { chapter: "Gravitation", share: "3.2%", perPaper: "0.84", rank: 15 },
+  { chapter: "Kinetic Theory of Gases", share: "3.1%", perPaper: "0.83", rank: 16 },
+  { chapter: "Electromagnetic Waves", share: "3.0%", perPaper: "0.81", rank: 17 },
+  { chapter: "Alternating Current", share: "2.9%", perPaper: "0.78", rank: 18 },
+  { chapter: "Atoms", share: "2.8%", perPaper: "0.76", rank: 19 },
+  { chapter: "Work, Energy and Power", share: "2.8%", perPaper: "0.76", rank: 20 },
+  { chapter: "Electromagnetic Induction", share: "2.8%", perPaper: "0.74", rank: 21 },
+  { chapter: "Oscillations", share: "2.6%", perPaper: "0.71", rank: 22 },
+  { chapter: "Nuclei", share: "2.6%", perPaper: "0.69", rank: 23 },
+  { chapter: "Waves", share: "1.9%", perPaper: "0.52", rank: 24 },
+  { chapter: "Thermal Properties of Matter", share: "1.9%", perPaper: "0.50", rank: 25 },
+  { chapter: "Magnetism and Matter", share: "0.9%", perPaper: "0.24", rank: 27 }
+];
+
 export default function PhysicsQuestionBank() {
   const [chapter, setChapter] = useState("All chapters");
   const [topic, setTopic] = useState("All topics");
@@ -118,7 +153,7 @@ export default function PhysicsQuestionBank() {
   const [done, setDone] = useState<number[]>(() => {
     try { return JSON.parse(localStorage.getItem("jee-vault-physics-solved-v2") || "[]") as number[]; } catch { return []; }
   });
-  const [importantOnly, setImportantOnly] = useState(false);
+  const [practiceRoute, setPracticeRoute] = useState<"important" | "all">("important");
   const [showTopics, setShowTopics] = useState(true);
 
   const availableTopics = useMemo(() => topicMap
@@ -129,9 +164,9 @@ export default function PhysicsQuestionBank() {
     (chapter === "All chapters" || q.chapter === chapter) &&
     (topic === "All topics" || q.topic === topic) &&
     (level === "All levels" || q.level === level) &&
-    (!importantOnly || q.priority === "High") &&
+    (practiceRoute === "all" || quickPriorityChapters.has(q.chapter)) &&
     (query.trim() === "" || `${q.chapter} ${q.topic} ${q.prompt}`.toLowerCase().includes(query.toLowerCase()))
-  ), [chapter, topic, level, query, importantOnly]);
+  ), [chapter, topic, level, query, practiceRoute]);
 
   const attempted = Object.keys(answers).length;
   const correct = questions.filter(q => answers[q.id] === q.answer).length;
@@ -180,19 +215,33 @@ export default function PhysicsQuestionBank() {
 
     <div className="physicsBankNotice"><Star size={16}/><span><b>Priority guide:</b> High and Medium are revision priorities, not predictions. A topic is not considered mastered just because one question is solved.</span></div>
 
+
+    <section className="physicsAnalysisPanel">
+      <div className="physicsTopicHead"><div><span className="eyebrow">LAST 3 YEARS · 2024–2026</span><h3>What to practise first</h3></div><span className="physicsAnalysisBadge">Trend guide</span></div>
+      <p>Ranked by counted question share across analysed shifts, not a guarantee for the next paper. Use this to order revision—not to skip the rest.</p>
+      <div className="physicsAnalysisGrid">
+        {recentAnalysis.slice(0,10).map(item => <div key={item.chapter}><b>#{item.rank} {item.chapter}</b><span>{item.share} of questions · {item.perPaper} per paper</span></div>)}
+      </div>
+      <details className="physicsAnalysisDetails"><summary>Show more chapter trends</summary><div className="physicsAnalysisGrid">{recentAnalysis.slice(10).map(item => <div key={item.chapter}><b>#{item.rank} {item.chapter}</b><span>{item.share} · {item.perPaper} per paper</span></div>)}</div></details>
+      <small>Source: Shiwam’s Classes counted 1,550 Physics questions from 58 shifts in 2024–26; chapter labels and grouping can vary by analysis provider. Historical frequency is not a prediction.</small>
+    </section>
+    <div className="physicsRouteSwitch">
+      <div><b>Choose your practice route</b><span>{practiceRoute === "important" ? "Short-time route: recent high-frequency chapters first." : "Full route: questions from every mapped topic."}</span></div>
+      <div><button className={practiceRoute === "important" ? "active" : ""} onClick={() => setPracticeRoute("important")}>Important first</button><button className={practiceRoute === "all" ? "active" : ""} onClick={() => setPracticeRoute("all")}>All topics</button></div>
+    </div>
     <div className="physicsBankToolbar">
       <label>Search topics or questions<input value={query} onChange={e => setQuery(e.target.value)} placeholder="e.g. Gauss law, lens, SHM"/></label>
       <label>Chapter<select value={chapter} onChange={e => {setChapter(e.target.value);setTopic("All topics");}}><option>All chapters</option>{topicMap.map(x => <option key={x.chapter}>{x.chapter}</option>)}</select></label>
       <label>Topic<select value={topic} onChange={e => setTopic(e.target.value)}><option>All topics</option>{availableTopics.map(name => <option key={name}>{name}</option>)}</select></label>
       <label>Difficulty<select value={level} onChange={e => setLevel(e.target.value)}>{["All levels","Easy","Moderate","Advanced"].map(x => <option key={x}>{x}</option>)}</select></label>
-      <button className={importantOnly ? "active" : ""} onClick={() => setImportantOnly(v => !v)}><Star size={15}/>{importantOnly ? "High priority only" : "Filter high priority"}</button>
+      <span className="physicsRouteHint"><Star size={15}/> {practiceRoute === "important" ? "Showing high-yield route" : "Showing complete topic bank"}</span>
     </div>
 
     <div className="physicsTopicHead"><div><span className="eyebrow">CHAPTER ROADMAP</span><h3>Topics to cover</h3></div><button onClick={() => setShowTopics(v => !v)}>{showTopics ? <ChevronUp size={17}/> : <ChevronDown size={17}/>} {showTopics ? "Hide" : "Show"}</button></div>
     {showTopics && <div className="physicsTopicGrid">{topicMap.filter(x => chapter === "All chapters" || x.chapter === chapter).map(group => <article key={group.chapter}><div><b>{group.chapter}</b><span className={group.priority.toLowerCase()}>{group.priority} focus</span></div><ul>{group.topics.map(name => {
       const topicQuestions = questions.filter(q => q.topic === name);
       const solvedCount = topicQuestions.filter(q => done.includes(q.id)).length;
-      return <li key={name}><span>{name}</span><small>{solvedCount}/{topicQuestions.length} marked solved</small></li>;
+      return <li key={name}><span>{name}</span><small>{topicQuestions.length}/10+ questions · {solvedCount} solved</small></li>;
     })}</ul></article>)}</div>}
 
     <div className="physicsTopicHead"><div><span className="eyebrow">ACTIVE PRACTICE</span><h3>{visible.length} questions</h3></div><button onClick={resetProgress}><RotateCcw size={15}/> Reset progress</button></div>
