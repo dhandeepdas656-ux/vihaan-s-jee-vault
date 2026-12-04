@@ -595,3 +595,11 @@ footer{border-top:1px solid var(--border)}
 .animeQuoteContent{margin-top:110px;max-width:100%;position:relative}
 .animeQuoteContent h3,.animeQuoteContent p{position:relative;z-index:2}
 @media(max-width:390px){.animeQuoteContent{margin-top:95px}}
+
+/* Cinematic, licensed AniBG scenery behind Anime Wisdom quote cards */
+.animeQuoteScene{background-repeat:no-repeat!important;background-size:cover!important;background-position:center!important;background-color:#101b36}
+.animeQuoteTop,.animeQuoteContent,.animeQuoteBottom{position:relative;z-index:2}
+.animeQuoteContent{margin-top:clamp(92px,18vh,150px);padding-bottom:82px}
+.animeQuoteContent h3{max-width:100%;text-wrap:pretty;text-shadow:0 3px 18px #061329c9}
+.animeQuoteContent p{text-shadow:0 2px 12px #061329d9}
+.animeSceneTag,.animeInspirationTag,.animeCharacterTag{backdrop-filter:blur(8px);background:#07152c80}
