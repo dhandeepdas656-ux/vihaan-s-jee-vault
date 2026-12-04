@@ -641,13 +641,21 @@ const questions: Item[] = [
   { id: 528, chapter: "Properties of Solids and Fluids", topic: "Elasticity and stress-strain", priority: "High", level: "Moderate", prompt: "A material has Young's modulus 2.0×10¹¹ Pa. If it is subjected to a tensile stress of 6.0×10⁷ Pa within the elastic limit, the longitudinal strain is:", options: ["3.0×10⁻⁴", "3.0×10⁻³", "1.2×10⁴", "1.2×10⁻⁴"], answer: 0, solution: "Young's modulus Y = stress/strain. Therefore strain = stress/Y = (6.0×10⁷)/(2.0×10¹¹) = 3.0×10⁻⁴.", tip: "Strain is dimensionless; check the powers of ten when dividing stress by Young's modulus." },
 ];
 
-// Rotate option order deterministically so correct answers are not concentrated
-// in one option position. Saved answers from v2 are migrated below.
+// Balance correct-answer positions within each topic without changing the questions.
+// Keep each question's rotation so saved answer selections can be migrated safely.
+const optionShiftByQuestionId: Record<number, number> = {};
+const answerPositionCounts = new Map<string, number[]>();
 questions.forEach(question => {
-  const shift = (question.id - 1) % 4;
-  if (shift === 0) return;
-  question.options = [...question.options.slice(shift), ...question.options.slice(0, shift)];
-  question.answer = (question.answer - shift + 4) % 4;
+  const counts = answerPositionCounts.get(question.topic) ?? [0, 0, 0, 0];
+  const balancedAnswer = counts.indexOf(Math.min(...counts));
+  const shift = (question.answer - balancedAnswer + 4) % 4;
+  optionShiftByQuestionId[question.id] = shift;
+  if (shift > 0) {
+    question.options = [...question.options.slice(shift), ...question.options.slice(0, shift)];
+  }
+  question.answer = balancedAnswer;
+  counts[balancedAnswer] += 1;
+  answerPositionCounts.set(question.topic, counts);
 });
 
 const quickPriorityChapters = new Set([
@@ -715,7 +723,7 @@ export default function PhysicsQuestionBank() {
       const legacy = JSON.parse(localStorage.getItem("jee-vault-physics-answers-v2") || "{}") as Record<number, number>;
       const migrated: Record<number, number> = {};
       for (const [id, oldOption] of Object.entries(legacy)) {
-        const shift = (Number(id) - 1) % 4;
+        const shift = optionShiftByQuestionId[Number(id)] ?? 0;
         migrated[Number(id)] = (oldOption - shift + 4) % 4;
       }
       localStorage.setItem("jee-vault-physics-answers-v3", JSON.stringify(migrated));
