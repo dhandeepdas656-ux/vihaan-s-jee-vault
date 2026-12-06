@@ -47,7 +47,7 @@ class VaultDB extends Dexie {
       records.sort((a: StudyFile, b: StudyFile) => a.chapterId - b.chapterId || a.addedAt - b.addedAt || (a.id ?? 0) - (b.id ?? 0));
       const counters = new Map<number, number>();
       for (const file of records) {
-        const isImage = (file.type || "").startsWith("image/") || /\\.(jpe?g|png|webp)$/i.test(file.name || "");
+        const isImage = (file.type || "").startsWith("image/") || /\.(jpe?g|png|webp)$/i.test(file.name || "");
         if (!isImage || file.id === undefined) continue;
         const sequence = (counters.get(file.chapterId) ?? 0) + 1;
         counters.set(file.chapterId, sequence);
