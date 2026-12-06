@@ -3,7 +3,7 @@ import JSZip from "jszip";
 import {
   Atom, BookOpen, Bookmark, Check, ChevronLeft, FileText, FlaskConical,
   FolderPlus, Heart, Image as ImageIcon, Import, Library, Moon, Plus, BookMarked,
-  Search, Sun, Trash2, Upload, X, Calculator, MoreHorizontal
+  Search, Sun, Trash2, Upload, X, Calculator, MoreHorizontal, Pencil
 } from "lucide-react";
 import { db, type Chapter, type ChapterStatus, type StudyFile, type Subject } from "./db";
 import PDFReader from "./PDFReader";
@@ -19,6 +19,10 @@ import HourlyQuoteNotifications from "./HourlyQuoteNotifications";
 const subjects: Subject[] = ["Physics", "Physical Chemistry", "Organic Chemistry", "Inorganic Chemistry", "Mathematics"];
 const statuses: ChapterStatus[] = ["Not Started", "Learning", "Completed", "Needs Revision"];
 const subjectIcons = [Atom, FlaskConical, FlaskConical, FlaskConical, Calculator];
+
+function isImageFile(file: Pick<StudyFile, "type" | "name">) {
+  return (file.type || "").startsWith("image/") || /\.(jpe?g|png|webp)$/i.test(file.name || "");
+}
 
 export default function App() {
   const [chapters, setChapters] = useState<Chapter[]>([]);
@@ -52,13 +56,17 @@ export default function App() {
 
   const activeChapter = chapters.find(ch => ch.id === selected) ?? null;
   const visibleChapters = useMemo(() => chapters.filter(ch => {
-    const match = `${ch.name} ${ch.subject} ${ch.description}`.toLowerCase().includes(query.toLowerCase());
+    const searchText = query.toLowerCase();
+    const chapterMatch = `${ch.name} ${ch.subject} ${ch.description}`.toLowerCase().includes(searchText);
+    const photoMatch = files.some(file => file.chapterId === ch.id && `${file.displayName ?? ""} ${file.name} ${file.sequence ?? ""}`.toLowerCase().includes(searchText));
+    const match = !searchText || chapterMatch || photoMatch;
     if (!match) return false;
     if (tab === "favorites") return ch.favorite;
     if (tab === "progress") return true;
     return ch.subject === subject;
-  }), [chapters, query, tab, subject]);
-  const activeFiles = files.filter(file => file.chapterId === selected);
+  }), [chapters, files, query, tab, subject]);
+  const matchingPhotoExists = files.some(file => file.chapterId === selected && `${file.displayName ?? ""} ${file.name} ${file.sequence ?? ""}`.toLowerCase().includes(query.toLowerCase()));
+  const activeFiles = files.filter(file => file.chapterId === selected && (!query.trim() || !matchingPhotoExists || `${file.displayName ?? ""} ${file.name} ${file.sequence ?? ""}`.toLowerCase().includes(query.toLowerCase())));
 
   async function addChapter() {
     const name = prompt("Chapter name (example: GOC)");
@@ -104,6 +112,8 @@ export default function App() {
     let saved = 0;
     let skipped = 0;
     try {
+      const existingImages = await db.files.where("chapterId").equals(selected).toArray();
+      let nextPhotoNumber = existingImages.reduce((max, item) => isImageFile(item) ? Math.max(max, item.sequence ?? 0) : max, 0);
       for (const file of Array.from(list)) {
         const isPdf = file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf";
         const isImage = ["image/jpeg", "image/png", "image/webp"].includes(file.type) || [".jpg", ".jpeg", ".png", ".webp"].some(ext => file.name.toLowerCase().endsWith(ext));
@@ -113,7 +123,10 @@ export default function App() {
           const header = new Uint8Array(await file.slice(0, 5).arrayBuffer());
           if (header.length !== 5 || String.fromCharCode(...header) !== "%PDF-") { skipped++; continue; }
         }
-        await db.files.add({ chapterId: selected, name: file.name, type: isPdf ? "application/pdf" : (file.type || "application/octet-stream"), size: file.size, blob: isPdf && file.type !== "application/pdf" ? new Blob([file], { type: "application/pdf" }) : file, addedAt: Date.now(), favorite: false });
+        const sequence = isImage ? ++nextPhotoNumber : undefined;
+        const suggestedName = file.name.replace(/\.[^.]+$/, "");
+        const displayName = isImage ? (prompt(`Name for Photo ${sequence} (optional)`, suggestedName) ?? "").trim() : undefined;
+        await db.files.add({ chapterId: selected, name: file.name, type: isPdf ? "application/pdf" : (file.type || "application/octet-stream"), size: file.size, blob: isPdf && file.type !== "application/pdf" ? new Blob([file], { type: "application/pdf" }) : file, addedAt: Date.now(), favorite: false, ...(isImage ? { sequence, displayName } : {}) });
         saved++;
       }
       await refresh();
@@ -134,6 +147,13 @@ export default function App() {
   async function toggleFileFavorite(file: StudyFile) {
     if (!file.id) return;
     await db.files.update(file.id, { favorite: !file.favorite });
+    await refresh();
+  }
+  async function renamePhoto(file: StudyFile) {
+    if (!file.id || !isImageFile(file)) return;
+    const name = prompt(`Rename Photo ${file.sequence ?? ""}`, file.displayName ?? "");
+    if (name === null) return;
+    await db.files.update(file.id, { displayName: name.trim() });
     await refresh();
   }
   function downloadBlob(blob: Blob, name: string) {
@@ -170,7 +190,7 @@ export default function App() {
       const fileText = await zip.file("files.json")?.async("string");
       if (!chapterText || !fileText) throw new Error("Invalid backup");
       const oldChapters = JSON.parse(chapterText) as Chapter[];
-      const oldFiles = JSON.parse(fileText) as Omit<StudyFile, "blob" | "id">[];
+      const oldFiles = JSON.parse(fileText) as Omit<StudyFile, "blob">[];
       const ids = new Map<number, number>();
       for (const chapter of oldChapters) {
         const oldId = chapter.id;
@@ -181,11 +201,12 @@ export default function App() {
       for (const fileInfo of oldFiles) {
         const newChapterId = ids.get(fileInfo.chapterId);
         if (!newChapterId) continue;
-        const entryName = Object.keys(zip.files).find(name => name.startsWith(`materials/${(fileInfo as any).id}_`));
+        const { id: oldFileId, ...fileData } = fileInfo as StudyFile;
+        const entryName = Object.keys(zip.files).find(name => name.startsWith(`materials/${oldFileId}_`));
         const entry = entryName ? zip.file(entryName) : null;
         if (!entry) continue;
         const blob = await entry.async("blob");
-        await db.files.add({ ...fileInfo, chapterId: newChapterId, blob });
+        await db.files.add({ ...fileData, chapterId: newChapterId, blob });
       }
       await refresh();
       setMessage("Backup imported successfully.");
@@ -220,7 +241,7 @@ export default function App() {
 
     <div className="search">
       <Search size={18}/>
-      <input value={query} onChange={event => setQuery(event.target.value)} placeholder={tab === "pyq" ? "Search PYQ sources, solutions or practice..." : tab === "mock" ? "Search is paused during mock practice" : "Search chapters and subjects..."}/>
+      <input value={query} onChange={event => setQuery(event.target.value)} placeholder={tab === "pyq" ? "Search PYQ sources, solutions or practice..." : tab === "mock" ? "Search is paused during mock practice" : "Search chapters and photo names..."}/>
       {query && <button onClick={() => setQuery("")} aria-label="Clear search"><X size={16}/></button>}
     </div>
 
@@ -254,7 +275,8 @@ export default function App() {
       {activeFiles.length === 0 ? <div className="empty"><FileText size={28}/><b>No materials yet</b><span>Upload your first formula sheet or chapter PDF.</span></div> :
         <div className="fileList">{activeFiles.map(file => <article className="fileRow" key={file.id}>
           <div className="fileIcon">{file.name.toLowerCase().endsWith(".pdf") ? <FileText/> : <ImageIcon/>}</div>
-          <button className="fileName" onClick={() => setViewer(file)}><b>{file.name}</b><span>{(file.size / 1024 / 1024).toFixed(2)} MB · {file.name.toLowerCase().endsWith(".pdf") ? "PDF" : "Image"}</span></button>
+          <button className="fileName" onClick={() => setViewer(file)}><b>{isImageFile(file) ? <><span className="photoNumber">{file.sequence ?? "–"}</span> · {file.displayName?.trim() || file.name}</> : file.name}</b><span>{(file.size / 1024 / 1024).toFixed(2)} MB · {isImageFile(file) ? "Image" : "PDF"}</span></button>
+          {isImageFile(file) && <button className="iconBtn small" onClick={() => renamePhoto(file)} aria-label={`Rename Photo ${file.sequence ?? ""}`} title="Rename photo"><Pencil size={16}/></button>}
           <button className="iconBtn small" onClick={() => toggleFileFavorite(file)} aria-label="Favourite file"><Heart size={17} fill={file.favorite ? "currentColor" : "none"}/></button>
           <button className="iconBtn small danger" onClick={() => deleteFile(file)} aria-label="Delete file"><Trash2 size={17}/></button>
         </article>)}</div>}

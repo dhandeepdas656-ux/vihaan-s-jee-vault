@@ -616,3 +616,7 @@ footer{border-top:1px solid var(--border)}
 @keyframes characterPortraitEnter{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:390px){.animeCharacterPortrait{width:84%;height:67%;top:48px}.animeQuoteContent{margin-top:190px}}
 @media(prefers-reduced-motion:reduce){.animeCharacterPortrait{animation:none}}
+
+
+/* Chapter photo labels and stable automatic numbering */
+.photoNumber{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:7px;background:var(--soft);color:var(--accent);font-size:11px;font-weight:800;vertical-align:middle}
