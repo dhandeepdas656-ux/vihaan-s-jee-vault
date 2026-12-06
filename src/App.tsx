@@ -190,7 +190,7 @@ export default function App() {
       const fileText = await zip.file("files.json")?.async("string");
       if (!chapterText || !fileText) throw new Error("Invalid backup");
       const oldChapters = JSON.parse(chapterText) as Chapter[];
-      const oldFiles = JSON.parse(fileText) as Omit<StudyFile, "blob" | "id">[];
+      const oldFiles = JSON.parse(fileText) as Omit<StudyFile, "blob">[];
       const ids = new Map<number, number>();
       for (const chapter of oldChapters) {
         const oldId = chapter.id;
