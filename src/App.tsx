@@ -21,7 +21,7 @@ const statuses: ChapterStatus[] = ["Not Started", "Learning", "Completed", "Need
 const subjectIcons = [Atom, FlaskConical, FlaskConical, FlaskConical, Calculator];
 
 function isImageFile(file: Pick<StudyFile, "type" | "name">) {
-  return (file.type || "").startsWith("image/") || /\\.(jpe?g|png|webp)$/i.test(file.name || "");
+  return (file.type || "").startsWith("image/") || /\.(jpe?g|png|webp)$/i.test(file.name || "");
 }
 
 export default function App() {
@@ -65,7 +65,8 @@ export default function App() {
     if (tab === "progress") return true;
     return ch.subject === subject;
   }), [chapters, files, query, tab, subject]);
-  const activeFiles = files.filter(file => file.chapterId === selected && (!query.trim() || `${file.displayName ?? ""} ${file.name} ${file.sequence ?? ""}`.toLowerCase().includes(query.toLowerCase())));
+  const matchingPhotoExists = files.some(file => file.chapterId === selected && `${file.displayName ?? ""} ${file.name} ${file.sequence ?? ""}`.toLowerCase().includes(query.toLowerCase()));
+  const activeFiles = files.filter(file => file.chapterId === selected && (!query.trim() || !matchingPhotoExists || `${file.displayName ?? ""} ${file.name} ${file.sequence ?? ""}`.toLowerCase().includes(query.toLowerCase())));
 
   async function addChapter() {
     const name = prompt("Chapter name (example: GOC)");
@@ -123,7 +124,7 @@ export default function App() {
           if (header.length !== 5 || String.fromCharCode(...header) !== "%PDF-") { skipped++; continue; }
         }
         const sequence = isImage ? ++nextPhotoNumber : undefined;
-        const suggestedName = file.name.replace(/\\.[^.]+$/, "");
+        const suggestedName = file.name.replace(/\.[^.]+$/, "");
         const displayName = isImage ? (prompt(`Name for Photo ${sequence} (optional)`, suggestedName) ?? "").trim() : undefined;
         await db.files.add({ chapterId: selected, name: file.name, type: isPdf ? "application/pdf" : (file.type || "application/octet-stream"), size: file.size, blob: isPdf && file.type !== "application/pdf" ? new Blob([file], { type: "application/pdf" }) : file, addedAt: Date.now(), favorite: false, ...(isImage ? { sequence, displayName } : {}) });
         saved++;
