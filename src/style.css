@@ -620,3 +620,13 @@ footer{border-top:1px solid var(--border)}
 
 /* Chapter photo labels and stable automatic numbering */
 .photoNumber{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:7px;background:var(--soft);color:var(--accent);font-size:11px;font-weight:800;vertical-align:middle}
+
+
+/* One-hand mode: persistent thumb-reachable navigation dock. */
+.app.one-hand-mode{padding-bottom:calc(92px + env(safe-area-inset-bottom, 0px))}
+.app.one-hand-mode .tabs{display:none}
+.oneHandDock{position:fixed;z-index:45;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom, 0px));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:7px 5px;border:1px solid var(--border);border-radius:18px;background:var(--panel);box-shadow:0 8px 28px #10243b24;backdrop-filter:blur(16px)}
+.oneHandDock button{min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 1px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:9px;font-weight:800}
+.oneHandDock button.active{background:var(--soft);color:var(--accent)}
+@media(min-width:700px){.oneHandDock{left:50%;right:auto;width:min(560px,calc(100% - 32px));transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.oneHandDock{scroll-behavior:auto}}
