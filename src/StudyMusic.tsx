@@ -72,6 +72,8 @@ export default function StudyMusic() {
     master.connect(limiter);
     limiter.connect(ctx.destination);
     masterRef.current = master;
+    // Mobile browsers often create AudioContext in a suspended state; resume it from the Play tap.
+    void ctx.resume().catch(() => setPlaying(false));
     const keep = (node: AudioNode) => { nodesRef.current.push(node); return node; };
 
     if (selected === "pulse") {
@@ -124,10 +126,7 @@ export default function StudyMusic() {
 
   useEffect(() => {
     if (masterRef.current) masterRef.current.gain.setTargetAtTime(volume / 100 * 1.5, contextRef.current?.currentTime ?? 0, 0.08);
-    if (mozartGainRef.current && mozartContextRef.current) {
-      mozartGainRef.current.gain.setTargetAtTime(1 + volume / 100 * 0.8, mozartContextRef.current.currentTime, 0.08);
-    }
-    if (mozartAudioRef.current) mozartAudioRef.current.volume = 1;
+    if (mozartAudioRef.current) mozartAudioRef.current.volume = volume / 100;
   }, [volume]);
 
   useEffect(() => () => {
@@ -142,42 +141,18 @@ export default function StudyMusic() {
     if (!audio) return;
     const nextIndex = (index + mozartTracks.length) % mozartTracks.length;
     setTrackIndex(nextIndex);
-    try {
-      if (!mozartContextRef.current) {
-        const AudioContextConstructor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-        if (AudioContextConstructor) {
-          const ctx = new AudioContextConstructor();
-          const source = ctx.createMediaElementSource(audio);
-          const gain = ctx.createGain();
-          const limiter = ctx.createDynamicsCompressor();
-          limiter.threshold.value = -8;
-          limiter.knee.value = 8;
-          limiter.ratio.value = 10;
-          limiter.attack.value = 0.004;
-          limiter.release.value = 0.18;
-          gain.gain.value = 1 + volume / 100 * 0.8;
-          source.connect(gain);
-          gain.connect(limiter);
-          limiter.connect(ctx.destination);
-          mozartContextRef.current = ctx;
-          mozartGainRef.current = gain;
-        }
-      }
-    } catch {
-      // If Web Audio routing is unavailable, keep native audio playback.
-      mozartGainRef.current = null;
-    }
-    audio.volume = 1;
+    // Use native media playback: Wikimedia redirect hosts may not grant CORS,
+    // which would silence a MediaElementAudioSourceNode on mobile browsers.
+    audio.pause();
+    audio.removeAttribute("crossorigin");
     audio.src = mozartTracks[nextIndex].url;
-    void (async () => {
-      try {
-        await mozartContextRef.current?.resume();
-        await audio.play();
-        setTrackPlaying(true);
-      } catch {
-        setTrackPlaying(false);
-      }
-    })();
+    audio.volume = volume / 100;
+    audio.load();
+    void audio.play().then(() => {
+      setTrackPlaying(true);
+    }).catch(() => {
+      setTrackPlaying(false);
+    });
   }
 
   function toggleMozart() {
@@ -220,7 +195,7 @@ export default function StudyMusic() {
         </div>
         {audioTab === "mozart" ? <div style={{display:"grid",gap:12}}>
           <div className="studyMusicHeading"><span className="eyebrow">FIVE CLASSICAL SELECTIONS</span><h2>Mozart Focus Collection</h2><p>Stream these recordings while online. Playback is not yet available offline.</p></div>
-          <audio ref={mozartAudioRef} crossOrigin="anonymous" preload="none" onPlay={() => setTrackPlaying(true)} onPause={() => setTrackPlaying(false)} onEnded={() => playMozart((trackIndex + 1) % mozartTracks.length)} />
+          <audio ref={mozartAudioRef} preload="none" onPlay={() => setTrackPlaying(true)} onPause={() => setTrackPlaying(false)} onEnded={() => playMozart((trackIndex + 1) % mozartTracks.length)} />
           {mozartTracks.map((track, index) => <div key={track.title} style={{display:"flex",alignItems:"center",gap:10,padding:12,borderRadius:14,background:index === trackIndex ? "var(--card, #eaf2fb)" : "var(--surface, #f4f5f7)",border:index === trackIndex ? "1px solid var(--accent, #8ab7e8)" : "1px solid transparent"}}>
             <button type="button" onClick={() => index === trackIndex && trackPlaying ? toggleMozart() : playMozart(index)} aria-label={(index === trackIndex && trackPlaying ? "Pause " : "Play ") + track.title} style={{border:0,borderRadius:99,width:38,height:38,flexShrink:0,background:"var(--accent, #b9d9ff)",color:"#142033",fontWeight:800}}>{index === trackIndex && trackPlaying ? "Ⅱ" : "▶"}</button>
             <div style={{minWidth:0,flex:1}}><b style={{display:"block",fontSize:13}}>{track.title}</b><small style={{display:"block",opacity:.72,marginTop:3}}>{track.subtitle}</small><small style={{display:"block",opacity:.65,marginTop:2}}>{track.license} · <a href={track.source} target="_blank" rel="noreferrer">Source & terms</a></small></div>
