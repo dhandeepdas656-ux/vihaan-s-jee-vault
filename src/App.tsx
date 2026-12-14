@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import JSZip from "jszip";
 import {
   Atom, BookOpen, Bookmark, Check, ChevronLeft, FileText, FlaskConical,
@@ -32,6 +32,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<"library" | "favorites" | "progress" | "shortnotes" | "pyq" | "mock" | "wisdom">("library");
   const [viewer, setViewer] = useState<StudyFile | null>(null);
+  const viewerRef = useRef<StudyFile | null>(null);
   const [oneHandMode, setOneHandMode] = useState(() => localStorage.getItem("jee-vault-one-hand") === "true");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -49,21 +50,35 @@ export default function App() {
     localStorage.setItem("jee-vault-one-hand", String(oneHandMode));
   }, [oneHandMode]);
 
+  // Keep the active file in a ref so Android/browser Back is handled
+  // immediately, without waiting for React to mount a viewer-only effect.
   function openViewer(file: StudyFile) {
-    window.history.pushState({ ...(window.history.state ?? {}), jeeVaultViewer: true }, "");
+    if (!viewerRef.current) {
+      window.history.pushState({ ...(window.history.state ?? {}), jeeVaultViewer: true }, "");
+    }
+    viewerRef.current = file;
     setViewer(file);
   }
 
   function closeViewer() {
-    if (window.history.state?.jeeVaultViewer) window.history.back();
-    else setViewer(null);
+    if (!viewerRef.current) return;
+    if (window.history.state?.jeeVaultViewer) {
+      window.history.back();
+    } else {
+      viewerRef.current = null;
+      setViewer(null);
+    }
   }
 
   useEffect(() => {
-    if (!viewer) return;
-    const handleBack = () => setViewer(null);
+    const handleBack = () => {
+      if (viewerRef.current) {
+        viewerRef.current = null;
+        setViewer(null);
+      }
+    };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeViewer();
+      if (event.key === "Escape" && viewerRef.current) closeViewer();
     };
     window.addEventListener("popstate", handleBack);
     window.addEventListener("keydown", handleKeyDown);
@@ -71,7 +86,7 @@ export default function App() {
       window.removeEventListener("popstate", handleBack);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [viewer]);
+  }, []);
 
   async function refresh() {
     const [c, f] = await Promise.all([

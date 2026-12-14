@@ -3,6 +3,16 @@ import { createPortal } from "react-dom";
 import { Headphones, Play, Pause, X, Volume2, Waves, CloudRain, AudioWaveform, Piano } from "lucide-react";
 
 type SoundMode = "pulse" | "rain" | "brown" | "keys";
+
+type MozartTrack = { title: string; subtitle: string; url: string; source: string; license: string };
+const mozartTracks: MozartTrack[] = [
+  { title: "Piano Sonata K.545 — Andante", subtitle: "Gentle solo piano · 3:41", url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/K545_andante.ogg", source: "https://commons.wikimedia.org/wiki/File:K545_andante.ogg", license: "Public domain recording" },
+  { title: "Clarinet Concerto K.622 — Adagio", subtitle: "Warm clarinet and orchestra · 7:15", url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Mozart_Clarinet_Concert_-_2._Adagio.ogg", source: "https://commons.wikimedia.org/wiki/File:Mozart_Clarinet_Concert_-_2._Adagio.ogg", license: "CC BY 2.5 — Markus Krumpöck" },
+  { title: "Rondo alla Turca", subtitle: "Bright piano · 3:01", url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Mozart-Marsz_turecki-%28Romuald_Greiss%29.ogg", source: "https://commons.wikimedia.org/wiki/File:Mozart-Marsz_turecki-(Romuald_Greiss).ogg", license: "Public domain recording" },
+  { title: "Eine kleine Nachtmusik — Allegro", subtitle: "Light strings · 5:55", url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Mozart_-_Eine_kleine_Nachtmusik_-_1._Allegro.ogg", source: "https://commons.wikimedia.org/wiki/File:Mozart_-_Eine_kleine_Nachtmusik_-_1._Allegro.ogg", license: "CC BY-SA 2.0 — Advent Chamber Orchestra" },
+  { title: "Piano Concerto No. 21 — Andante excerpt", subtitle: "Calm piano and orchestra · 1:32 excerpt", url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/W._A._Mozart_-_Andante_from_Piano_Concerto_K_467_b._1-23_fading.ogg", source: "https://commons.wikimedia.org/wiki/File:W._A._Mozart_-_Andante_from_Piano_Concerto_K_467_b._1-23_fading.ogg", license: "CC BY-SA 4.0 — Actormusicus; MuseScore General HQ soundfont" }
+];
+
 const modes: { id: SoundMode; name: string; detail: string; icon: typeof Waves }[] = [
   { id: "pulse", name: "Focus pulse", detail: "Soft layered tones · 10 Hz beat", icon: AudioWaveform },
   { id: "rain", name: "Rain room", detail: "Gentle filtered rainfall", icon: CloudRain },
@@ -12,9 +22,13 @@ const modes: { id: SoundMode; name: string; detail: string; icon: typeof Waves }
 
 export default function StudyMusic() {
   const [open, setOpen] = useState(false);
+  const [audioTab, setAudioTab] = useState<"soundscapes" | "mozart">("soundscapes");
+  const [trackIndex, setTrackIndex] = useState(0);
+  const [trackPlaying, setTrackPlaying] = useState(false);
+  const mozartAudioRef = useRef<HTMLAudioElement | null>(null);
   const [mode, setMode] = useState<SoundMode>("pulse");
   const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(32);
+  const [volume, setVolume] = useState(65);
   const contextRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
   const nodesRef = useRef<AudioNode[]>([]);
@@ -38,13 +52,16 @@ export default function StudyMusic() {
   }
 
   function startAudio(selected: SoundMode) {
+    if (mozartAudioRef.current) { mozartAudioRef.current.pause(); setTrackPlaying(false); }
     stopAudio();
     const AudioContextConstructor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextConstructor) return;
     const ctx = new AudioContextConstructor();
     contextRef.current = ctx;
     const master = ctx.createGain();
-    master.gain.value = volume / 100 * 0.22;
+    // The previous 0.22 ceiling made the default output extremely quiet on phones.
+    // Keep headroom while allowing a useful, user-adjustable level up to 80%.
+    master.gain.value = volume / 100 * 0.8;
     master.connect(ctx.destination);
     masterRef.current = master;
     const keep = (node: AudioNode) => { nodesRef.current.push(node); return node; };
@@ -98,10 +115,35 @@ export default function StudyMusic() {
   }
 
   useEffect(() => {
-    if (masterRef.current) masterRef.current.gain.setTargetAtTime(volume / 100 * 0.22, contextRef.current?.currentTime ?? 0, 0.08);
+    if (masterRef.current) masterRef.current.gain.setTargetAtTime(volume / 100 * 0.8, contextRef.current?.currentTime ?? 0, 0.08);
+    if (mozartAudioRef.current) mozartAudioRef.current.volume = volume / 100;
   }, [volume]);
 
-  useEffect(() => () => stopAudio(), []);
+  useEffect(() => () => { stopAudio(); mozartAudioRef.current?.pause(); }, []);
+
+  function playMozart(index: number) {
+    stopAudio();
+    const audio = mozartAudioRef.current;
+    if (!audio) return;
+    const nextIndex = (index + mozartTracks.length) % mozartTracks.length;
+    setTrackIndex(nextIndex);
+    audio.src = mozartTracks[nextIndex].url;
+    audio.volume = volume / 100;
+    void audio.play().then(() => setTrackPlaying(true)).catch(() => setTrackPlaying(false));
+  }
+
+  function toggleMozart() {
+    const audio = mozartAudioRef.current;
+    if (!audio) return;
+    if (trackPlaying) {
+      audio.pause();
+      setTrackPlaying(false);
+    } else if (audio.src && audio.src === new URL(mozartTracks[trackIndex].url).href) {
+      void audio.play().then(() => setTrackPlaying(true)).catch(() => setTrackPlaying(false));
+    } else {
+      playMozart(trackIndex);
+    }
+  }
 
   function chooseMode(next: SoundMode) {
     setMode(next);
@@ -116,6 +158,25 @@ export default function StudyMusic() {
     {open && createPortal(<div className="studyMusicBackdrop" onClick={() => setOpen(false)}>
       <section className={`studyMusicPanel sound-${mode}`} role="dialog" aria-modal="true" aria-label="Study soundscapes" onClick={event => event.stopPropagation()}>
         <div className="studyMusicTop"><span className="studyMusicEyebrow">JEE VAULT AUDIO LAB</span><button className="iconBtn" type="button" aria-label="Close study music" onClick={() => setOpen(false)}><X size={18}/></button></div>
+        <div style={{display:"flex",gap:8,margin:"12px 0 18px"}}>
+          <button type="button" onClick={() => setAudioTab("soundscapes")} aria-pressed={audioTab === "soundscapes"} style={{flex:1,padding:10,borderRadius:12,border:0,fontWeight:700,background:audioTab === "soundscapes" ? "var(--accent, #b9d9ff)" : "var(--surface, #eee)",color:"var(--text, #18212f)"}}>Soundscapes</button>
+          <button type="button" onClick={() => setAudioTab("mozart")} aria-pressed={audioTab === "mozart"} style={{flex:1,padding:10,borderRadius:12,border:0,fontWeight:700,background:audioTab === "mozart" ? "var(--accent, #b9d9ff)" : "var(--surface, #eee)",color:"var(--text, #18212f)"}}>Mozart Focus</button>
+        </div>
+        {audioTab === "mozart" ? <div style={{display:"grid",gap:12}}>
+          <div className="studyMusicHeading"><span className="eyebrow">FIVE CLASSICAL SELECTIONS</span><h2>Mozart Focus Collection</h2><p>Stream these recordings while online. Playback is not yet available offline.</p></div>
+          <audio ref={mozartAudioRef} preload="none" onPlay={() => setTrackPlaying(true)} onPause={() => setTrackPlaying(false)} onEnded={() => playMozart((trackIndex + 1) % mozartTracks.length)} />
+          {mozartTracks.map((track, index) => <div key={track.title} style={{display:"flex",alignItems:"center",gap:10,padding:12,borderRadius:14,background:index === trackIndex ? "var(--card, #eaf2fb)" : "var(--surface, #f4f5f7)",border:index === trackIndex ? "1px solid var(--accent, #8ab7e8)" : "1px solid transparent"}}>
+            <button type="button" onClick={() => index === trackIndex && trackPlaying ? toggleMozart() : playMozart(index)} aria-label={(index === trackIndex && trackPlaying ? "Pause " : "Play ") + track.title} style={{border:0,borderRadius:99,width:38,height:38,flexShrink:0,background:"var(--accent, #b9d9ff)",color:"#142033",fontWeight:800}}>{index === trackIndex && trackPlaying ? "Ⅱ" : "▶"}</button>
+            <div style={{minWidth:0,flex:1}}><b style={{display:"block",fontSize:13}}>{track.title}</b><small style={{display:"block",opacity:.72,marginTop:3}}>{track.subtitle}</small><small style={{display:"block",opacity:.65,marginTop:2}}>{track.license} · <a href={track.source} target="_blank" rel="noreferrer">Source & terms</a></small></div>
+          </div>)}
+          <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:18,padding:8}}>
+            <button type="button" onClick={() => playMozart(trackIndex - 1)} aria-label="Previous track">⏮</button>
+            <button type="button" onClick={toggleMozart} style={{padding:"11px 24px",border:0,borderRadius:99,background:"var(--accent, #b9d9ff)",fontWeight:800,color:"#142033"}}>{trackPlaying ? "Pause" : "Play"}</button>
+            <button type="button" onClick={() => playMozart(trackIndex + 1)} aria-label="Next track">⏭</button>
+          </div>
+          <p className="soundFootnote">Music is for atmosphere, not a proven memory enhancer. Keep the volume comfortable. Audio streams from Wikimedia Commons and needs an internet connection.</p>
+        </div> : <>
+
         <div className="soundVisual" aria-hidden="true">
           <div className="soundOrb"><span/><i/><b/></div>
           {mode === "rain" && <div className="rainDrops">{Array.from({length: 18}, (_, i) => <i key={i} style={{left: `${(i * 37) % 100}%`, animationDelay: `${(i % 7) * -0.4}s`}}/>)}</div>}
@@ -131,8 +192,10 @@ export default function StudyMusic() {
           <div className="soundNow"><span className={playing ? "soundLiveDot live" : "soundLiveDot"}/><div><b>{active.name}</b><small>{playing ? "Playing · device-generated audio" : "Ready when you are"}</small></div></div>
           <button className="soundPlayButton" type="button" onClick={() => playing ? stopAudio() : startAudio(mode)}>{playing ? <Pause size={20} fill="currentColor"/> : <Play size={20} fill="currentColor"/>}{playing ? "Pause" : "Play"}</button>
         </div>
-        <label className="soundVolume"><Volume2 size={17}/><span>Volume</span><input type="range" min="0" max="70" value={volume} onChange={event => setVolume(Number(event.target.value))}/><b>{volume}%</b></label>
+        
         <p className="soundFootnote">These are ambient sound options, not proven memory boosters. Keep the volume comfortable; use whichever sound helps you concentrate.</p>
+        </>}
+        <label className="soundVolume"><Volume2 size={17}/><span>Volume</span><input type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))}/><b>{volume}%</b></label>
       </section>
     </div>, document.body)}
   </>;
