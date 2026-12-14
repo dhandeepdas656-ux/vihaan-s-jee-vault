@@ -166,7 +166,7 @@ export default function StudyMusic() {
           <div className="studyMusicHeading"><span className="eyebrow">FIVE CLASSICAL SELECTIONS</span><h2>Mozart Focus Collection</h2><p>Stream these recordings while online. Playback is not yet available offline.</p></div>
           <audio ref={mozartAudioRef} preload="none" onPlay={() => setTrackPlaying(true)} onPause={() => setTrackPlaying(false)} onEnded={() => playMozart((trackIndex + 1) % mozartTracks.length)} />
           {mozartTracks.map((track, index) => <div key={track.title} style={{display:"flex",alignItems:"center",gap:10,padding:12,borderRadius:14,background:index === trackIndex ? "var(--card, #eaf2fb)" : "var(--surface, #f4f5f7)",border:index === trackIndex ? "1px solid var(--accent, #8ab7e8)" : "1px solid transparent"}}>
-            <button type="button" onClick={() => playMozart(index)} aria-label={"Play " + track.title} style={{border:0,borderRadius:99,width:38,height:38,flexShrink:0,background:"var(--accent, #b9d9ff)",color:"#142033",fontWeight:800}}>{index === trackIndex && trackPlaying ? "Ⅱ" : "▶"}</button>
+            <button type="button" onClick={() => index === trackIndex && trackPlaying ? toggleMozart() : playMozart(index)} aria-label={(index === trackIndex && trackPlaying ? "Pause " : "Play ") + track.title} style={{border:0,borderRadius:99,width:38,height:38,flexShrink:0,background:"var(--accent, #b9d9ff)",color:"#142033",fontWeight:800}}>{index === trackIndex && trackPlaying ? "Ⅱ" : "▶"}</button>
             <div style={{minWidth:0,flex:1}}><b style={{display:"block",fontSize:13}}>{track.title}</b><small style={{display:"block",opacity:.72,marginTop:3}}>{track.subtitle}</small><small style={{display:"block",opacity:.65,marginTop:2}}>{track.license} · <a href={track.source} target="_blank" rel="noreferrer">Source & terms</a></small></div>
           </div>)}
           <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:18,padding:8}}>
@@ -192,9 +192,10 @@ export default function StudyMusic() {
           <div className="soundNow"><span className={playing ? "soundLiveDot live" : "soundLiveDot"}/><div><b>{active.name}</b><small>{playing ? "Playing · device-generated audio" : "Ready when you are"}</small></div></div>
           <button className="soundPlayButton" type="button" onClick={() => playing ? stopAudio() : startAudio(mode)}>{playing ? <Pause size={20} fill="currentColor"/> : <Play size={20} fill="currentColor"/>}{playing ? "Pause" : "Play"}</button>
         </div>
-        <label className="soundVolume"><Volume2 size={17}/><span>Volume</span><input type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))}/><b>{volume}%</b></label>
+        
         <p className="soundFootnote">These are ambient sound options, not proven memory boosters. Keep the volume comfortable; use whichever sound helps you concentrate.</p>
         </>}
+        <label className="soundVolume"><Volume2 size={17}/><span>Volume</span><input type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))}/><b>{volume}%</b></label>
       </section>
     </div>, document.body)}
   </>;
