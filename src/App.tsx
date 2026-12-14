@@ -246,7 +246,7 @@ export default function App() {
   const viewerUrl = useMemo(() => viewer ? URL.createObjectURL(viewer.blob) : null, [viewer]);
   useEffect(() => () => { if (viewerUrl) URL.revokeObjectURL(viewerUrl); }, [viewerUrl]);
 
-  return <main className="app">
+  return <main className={`app ${oneHandMode ? "one-hand-mode" : ""}`}>
     <header className="topbar">
       <div className="brand">
         <QuickAccess onSelectSubject={(nextSubject) => { setSubject(nextSubject); setTab("library"); setSelected(null); setQuery(""); }} onOpenShortNotes={() => { setTab("shortnotes"); setSelected(null); setQuery(""); }} onOpenWisdom={() => { setTab("wisdom"); setSelected(null); setQuery(""); }} />
