@@ -14,7 +14,7 @@ export default function StudyMusic() {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<SoundMode>("pulse");
   const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(32);
+  const [volume, setVolume] = useState(65);
   const contextRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
   const nodesRef = useRef<AudioNode[]>([]);
@@ -44,7 +44,9 @@ export default function StudyMusic() {
     const ctx = new AudioContextConstructor();
     contextRef.current = ctx;
     const master = ctx.createGain();
-    master.gain.value = volume / 100 * 0.22;
+    // The previous 0.22 ceiling made the default output extremely quiet on phones.
+    // Keep headroom while allowing a useful, user-adjustable level up to 80%.
+    master.gain.value = volume / 100 * 0.8;
     master.connect(ctx.destination);
     masterRef.current = master;
     const keep = (node: AudioNode) => { nodesRef.current.push(node); return node; };
@@ -98,7 +100,7 @@ export default function StudyMusic() {
   }
 
   useEffect(() => {
-    if (masterRef.current) masterRef.current.gain.setTargetAtTime(volume / 100 * 0.22, contextRef.current?.currentTime ?? 0, 0.08);
+    if (masterRef.current) masterRef.current.gain.setTargetAtTime(volume / 100 * 0.8, contextRef.current?.currentTime ?? 0, 0.08);
   }, [volume]);
 
   useEffect(() => () => stopAudio(), []);
@@ -131,7 +133,7 @@ export default function StudyMusic() {
           <div className="soundNow"><span className={playing ? "soundLiveDot live" : "soundLiveDot"}/><div><b>{active.name}</b><small>{playing ? "Playing · device-generated audio" : "Ready when you are"}</small></div></div>
           <button className="soundPlayButton" type="button" onClick={() => playing ? stopAudio() : startAudio(mode)}>{playing ? <Pause size={20} fill="currentColor"/> : <Play size={20} fill="currentColor"/>}{playing ? "Pause" : "Play"}</button>
         </div>
-        <label className="soundVolume"><Volume2 size={17}/><span>Volume</span><input type="range" min="0" max="70" value={volume} onChange={event => setVolume(Number(event.target.value))}/><b>{volume}%</b></label>
+        <label className="soundVolume"><Volume2 size={17}/><span>Volume</span><input type="range" min="0" max="100" value={volume} onChange={event => setVolume(Number(event.target.value))}/><b>{volume}%</b></label>
         <p className="soundFootnote">These are ambient sound options, not proven memory boosters. Keep the volume comfortable; use whichever sound helps you concentrate.</p>
       </section>
     </div>, document.body)}
