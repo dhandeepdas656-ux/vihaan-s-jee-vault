@@ -3,7 +3,7 @@ import JSZip from "jszip";
 import {
   Atom, BookOpen, Bookmark, Check, ChevronLeft, FileText, FlaskConical,
   FolderPlus, Heart, Image as ImageIcon, Import, Library, Moon, Plus, BookMarked,
-  Search, Sun, Trash2, Upload, X, Calculator, MoreHorizontal, Pencil
+  Search, Sun, Trash2, Upload, X, Calculator, MoreHorizontal, Pencil, Hand
 } from "lucide-react";
 import { db, type Chapter, type ChapterStatus, type StudyFile, type Subject } from "./db";
 import PDFReader from "./PDFReader";
@@ -32,6 +32,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<"library" | "favorites" | "progress" | "shortnotes" | "pyq" | "mock" | "wisdom">("library");
   const [viewer, setViewer] = useState<StudyFile | null>(null);
+  const [oneHandMode, setOneHandMode] = useState(() => localStorage.getItem("jee-vault-one-hand") === "true");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [robotMood, setRobotMood] = useState<"happy" | "thinking" | "celebrate" | "sleepy" | "sad" | "surprised" | "concerned" | "confident">("happy");
@@ -43,6 +44,34 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("jee-vault-theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem("jee-vault-one-hand", String(oneHandMode));
+  }, [oneHandMode]);
+
+  function openViewer(file: StudyFile) {
+    window.history.pushState({ ...(window.history.state ?? {}), jeeVaultViewer: true }, "");
+    setViewer(file);
+  }
+
+  function closeViewer() {
+    if (window.history.state?.jeeVaultViewer) window.history.back();
+    else setViewer(null);
+  }
+
+  useEffect(() => {
+    if (!viewer) return;
+    const handleBack = () => setViewer(null);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeViewer();
+    };
+    window.addEventListener("popstate", handleBack);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("popstate", handleBack);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [viewer]);
 
   async function refresh() {
     const [c, f] = await Promise.all([
@@ -217,13 +246,13 @@ export default function App() {
   const viewerUrl = useMemo(() => viewer ? URL.createObjectURL(viewer.blob) : null, [viewer]);
   useEffect(() => () => { if (viewerUrl) URL.revokeObjectURL(viewerUrl); }, [viewerUrl]);
 
-  return <main className="app">
+  return <main className={`app ${oneHandMode ? "one-hand-mode" : ""}`}>
     <header className="topbar">
       <div className="brand">
         <QuickAccess onSelectSubject={(nextSubject) => { setSubject(nextSubject); setTab("library"); setSelected(null); setQuery(""); }} onOpenShortNotes={() => { setTab("shortnotes"); setSelected(null); setQuery(""); }} onOpenWisdom={() => { setTab("wisdom"); setSelected(null); setQuery(""); }} />
         <div><b>Vihaan's JEE Vault</b><small>YOUR PERSONAL REVISION LIBRARY</small></div>
       </div>
-      <div className="topbarActions"><HourlyQuoteNotifications/><StudyMusic/><button className="iconBtn" aria-label="Switch theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+      <div className="topbarActions"><HourlyQuoteNotifications/><StudyMusic/><button className={`iconBtn ${oneHandMode ? "active" : ""}`} aria-label={oneHandMode ? "Turn off one-hand mode" : "Turn on one-hand mode"} aria-pressed={oneHandMode} title="One-hand mode" onClick={() => setOneHandMode(value => !value)}><Hand size={19}/></button><button className="iconBtn" aria-label="Switch theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
         {theme === "dark" ? <Sun size={19}/> : <Moon size={19}/>}
       </button></div>
     </header>
@@ -275,7 +304,7 @@ export default function App() {
       {activeFiles.length === 0 ? <div className="empty"><FileText size={28}/><b>No materials yet</b><span>Upload your first formula sheet or chapter PDF.</span></div> :
         <div className="fileList">{activeFiles.map(file => <article className="fileRow" key={file.id}>
           <div className="fileIcon">{file.name.toLowerCase().endsWith(".pdf") ? <FileText/> : <ImageIcon/>}</div>
-          <button className="fileName" onClick={() => setViewer(file)}><b>{isImageFile(file) ? <><span className="photoNumber">{file.sequence ?? "–"}</span> · {file.displayName?.trim() || file.name}</> : file.name}</b><span>{(file.size / 1024 / 1024).toFixed(2)} MB · {isImageFile(file) ? "Image" : "PDF"}</span></button>
+          <button className="fileName" onClick={() => openViewer(file)}><b>{isImageFile(file) ? <><span className="photoNumber">{file.sequence ?? "–"}</span> · {file.displayName?.trim() || file.name}</> : file.name}</b><span>{(file.size / 1024 / 1024).toFixed(2)} MB · {isImageFile(file) ? "Image" : "PDF"}</span></button>
           {isImageFile(file) && <button className="iconBtn small" onClick={() => renamePhoto(file)} aria-label={`Rename Photo ${file.sequence ?? ""}`} title="Rename photo"><Pencil size={16}/></button>}
           <button className="iconBtn small" onClick={() => toggleFileFavorite(file)} aria-label="Favourite file"><Heart size={17} fill={file.favorite ? "currentColor" : "none"}/></button>
           <button className="iconBtn small danger" onClick={() => deleteFile(file)} aria-label="Delete file"><Trash2 size={17}/></button>
@@ -320,12 +349,20 @@ export default function App() {
       </label>
     </footer>
 
+    {oneHandMode && !viewer && <nav className="oneHandDock" aria-label="One-hand navigation">
+      <button className={tab === "library" ? "active" : ""} onClick={() => { setTab("library"); setSelected(null); }}><Library size={18}/><span>Library</span></button>
+      <button className={tab === "favorites" ? "active" : ""} onClick={() => { setTab("favorites"); setSelected(null); }}><Heart size={18}/><span>Saved</span></button>
+      <button className={tab === "progress" ? "active" : ""} onClick={() => { setTab("progress"); setSelected(null); }}><Check size={18}/><span>Progress</span></button>
+      <button className={tab === "shortnotes" ? "active" : ""} onClick={() => { setTab("shortnotes"); setSelected(null); setQuery(""); }}><BookMarked size={18}/><span>Notes</span></button>
+      <button className={tab === "pyq" ? "active" : ""} onClick={() => { setTab("pyq"); setSelected(null); }}><BookOpen size={18}/><span>PYQs</span></button>
+      <button className={tab === "mock" ? "active" : ""} onClick={() => { setTab("mock"); setSelected(null); setQuery(""); }}><FileText size={18}/><span>Mock</span></button>
+    </nav>}
     <RobotCompanion mood={robotMood} onMoodChange={setRobotMood} studyProgress={chapters.slice(0, 40).map(ch => `${ch.subject}: ${ch.name} — ${ch.status}`).join("; ")}/>
     {message && <div className="toast" role="status" onClick={() => setMessage("")}>{message}<X size={15}/></div>}
     {viewer && viewer.name.toLowerCase().endsWith(".pdf")
-      ? <PDFReader file={viewer} onClose={() => setViewer(null)} />
+      ? <PDFReader file={viewer} onClose={closeViewer} />
       : viewer && viewerUrl && <div className="viewer">
-          <div className="viewerBar"><button onClick={() => setViewer(null)} aria-label="Close viewer"><X/></button><b>{viewer.name}</b><span/>IMAGE</div>
+          <div className="viewerBar"><button onClick={closeViewer} aria-label="Close viewer"><X/></button><b>{viewer.name}</b><span/>IMAGE</div>
           <div className="imageStage"><img src={viewerUrl} alt={viewer.name}/></div>
         </div>}
   </main>;
