@@ -349,7 +349,7 @@ export default function App() {
       </label>
     </footer>
 
-    {oneHandMode && <nav className="oneHandDock" aria-label="One-hand navigation">
+    {oneHandMode && !viewer && <nav className="oneHandDock" aria-label="One-hand navigation">
       <button className={tab === "library" ? "active" : ""} onClick={() => { setTab("library"); setSelected(null); }}><Library size={18}/><span>Library</span></button>
       <button className={tab === "favorites" ? "active" : ""} onClick={() => { setTab("favorites"); setSelected(null); }}><Heart size={18}/><span>Saved</span></button>
       <button className={tab === "progress" ? "active" : ""} onClick={() => { setTab("progress"); setSelected(null); }}><Check size={18}/><span>Progress</span></button>
