@@ -30,7 +30,7 @@ export default function StudyMusic() {
   const mozartGainRef = useRef<GainNode | null>(null);
   const [mode, setMode] = useState<SoundMode>("pulse");
   const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = useState(65);
+  const [volume, setVolume] = useState(85);
   const contextRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
   const nodesRef = useRef<AudioNode[]>([]);
@@ -62,7 +62,7 @@ export default function StudyMusic() {
     contextRef.current = ctx;
     const master = ctx.createGain();
     // Increase phone output while controlling peaks to reduce harsh clipping.
-    master.gain.value = volume / 100 * 1.5;
+    master.gain.value = volume / 100 * 2.0;
     const limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -10;
     limiter.knee.value = 8;
@@ -82,7 +82,7 @@ export default function StudyMusic() {
         const gain = keep(ctx.createGain()) as GainNode;
         osc.type = "sine";
         osc.frequency.value = frequency;
-        gain.gain.value = index === 0 ? 0.34 : 0.22;
+        gain.gain.value = index === 0 ? 0.52 : 0.38;
         osc.connect(gain); gain.connect(master); osc.start();
       });
     } else if (selected === "rain" || selected === "brown") {
@@ -102,7 +102,7 @@ export default function StudyMusic() {
       filter.frequency.value = selected === "brown" ? 420 : 1150;
       filter.Q.value = selected === "rain" ? 0.55 : 0.7;
       const gain = keep(ctx.createGain()) as GainNode;
-      gain.gain.value = selected === "rain" ? 0.48 : 0.75;
+      gain.gain.value = selected === "rain" ? 0.72 : 0.95;
       source.connect(filter); filter.connect(gain); gain.connect(master); source.start();
     } else {
       const notes = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 440, 349.23];
@@ -112,7 +112,7 @@ export default function StudyMusic() {
         osc.type = "sine";
         osc.frequency.value = notes[noteRef.current % notes.length];
         envelope.gain.setValueAtTime(0.0001, ctx.currentTime);
-        envelope.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.08);
+        envelope.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + 0.08);
         envelope.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.7);
         osc.connect(envelope); envelope.connect(master);
         osc.start(); osc.stop(ctx.currentTime + 1.8);
@@ -125,7 +125,7 @@ export default function StudyMusic() {
   }
 
   useEffect(() => {
-    if (masterRef.current) masterRef.current.gain.setTargetAtTime(volume / 100 * 1.5, contextRef.current?.currentTime ?? 0, 0.08);
+    if (masterRef.current) masterRef.current.gain.setTargetAtTime(volume / 100 * 2.0, contextRef.current?.currentTime ?? 0, 0.08);
     if (mozartAudioRef.current) mozartAudioRef.current.volume = volume / 100;
   }, [volume]);
 
