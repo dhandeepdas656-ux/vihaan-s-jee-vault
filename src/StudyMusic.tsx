@@ -7,10 +7,10 @@ type SoundMode = "pulse" | "rain" | "brown" | "keys";
 type MozartTrack = { title: string; subtitle: string; url: string; source: string; license: string };
 const mozartTracks: MozartTrack[] = [
   { title: "Piano Sonata K.545 — Andante", subtitle: "Gentle solo piano · 3:41", url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/K545_andante.ogg", source: "https://commons.wikimedia.org/wiki/File:K545_andante.ogg", license: "Public domain recording" },
-  { title: "Clarinet Concerto K.622 — Adagio", subtitle: "Warm clarinet and orchestra · 7:15", url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Mozart_Clarinet_Concert_-_2._Adagio.ogg", source: "https://commons.wikimedia.org/wiki/File:Mozart_Clarinet_Concert_-_2._Adagio.ogg", license: "CC BY-SA 3.0 / CC BY 2.5 — Markus Krumpöck" },
+  { title: "Clarinet Concerto K.622 — Adagio", subtitle: "Warm clarinet and orchestra · 7:15", url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Mozart_Clarinet_Concert_-_2._Adagio.ogg", source: "https://commons.wikimedia.org/wiki/File:Mozart_Clarinet_Concert_-_2._Adagio.ogg", license: "CC BY 2.5 — Markus Krumpöck" },
   { title: "Rondo alla Turca", subtitle: "Bright piano · 3:01", url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Mozart-Marsz_turecki-%28Romuald_Greiss%29.ogg", source: "https://commons.wikimedia.org/wiki/File:Mozart-Marsz_turecki-(Romuald_Greiss).ogg", license: "Public domain recording" },
   { title: "Eine kleine Nachtmusik — Allegro", subtitle: "Light strings · 5:55", url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/Mozart_-_Eine_kleine_Nachtmusik_-_1._Allegro.ogg", source: "https://commons.wikimedia.org/wiki/File:Mozart_-_Eine_kleine_Nachtmusik_-_1._Allegro.ogg", license: "CC BY-SA 2.0 — Advent Chamber Orchestra" },
-  { title: "Piano Concerto No. 21 — Andante excerpt", subtitle: "Calm piano and orchestra · 1:32 excerpt", url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/W._A._Mozart_-_Andante_from_Piano_Concerto_K_467_b._1-23_fading.ogg", source: "https://commons.wikimedia.org/wiki/File:W._A._Mozart_-_Andante_from_Piano_Concerto_K_467_b._1-23_fading.ogg", license: "CC BY-SA 4.0 — synthesized excerpt" }
+  { title: "Piano Concerto No. 21 — Andante excerpt", subtitle: "Calm piano and orchestra · 1:32 excerpt", url: "https://commons.wikimedia.org/wiki/Special:Redirect/file/W._A._Mozart_-_Andante_from_Piano_Concerto_K_467_b._1-23_fading.ogg", source: "https://commons.wikimedia.org/wiki/File:W._A._Mozart_-_Andante_from_Piano_Concerto_K_467_b._1-23_fading.ogg", license: "CC BY-SA 4.0 — Actormusicus; MuseScore General HQ soundfont" }
 ];
 
 const modes: { id: SoundMode; name: string; detail: string; icon: typeof Waves }[] = [
@@ -52,6 +52,7 @@ export default function StudyMusic() {
   }
 
   function startAudio(selected: SoundMode) {
+    if (mozartAudioRef.current) { mozartAudioRef.current.pause(); setTrackPlaying(false); }
     stopAudio();
     const AudioContextConstructor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextConstructor) return;
@@ -118,7 +119,7 @@ export default function StudyMusic() {
     if (mozartAudioRef.current) mozartAudioRef.current.volume = volume / 100;
   }, [volume]);
 
-  useEffect(() => () => stopAudio(), []);
+  useEffect(() => () => { stopAudio(); mozartAudioRef.current?.pause(); }, []);
 
   function playMozart(index: number) {
     stopAudio();
